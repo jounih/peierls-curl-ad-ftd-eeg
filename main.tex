@@ -1,0 +1,764 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem,graphicx}
+\usepackage[expansion=false]{microtype}
+\usepackage[hmargin=0.60in,vmargin=0.54in,headheight=14pt]{geometry}
+\linespread{0.96}
+\emergencystretch=1.5em
+\setlist{itemsep=0.5pt,topsep=1pt,parsep=0pt,leftmargin=*}
+\AtBeginDocument{\setlength{\abovedisplayskip}{3.5pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{3.5pt plus 1pt minus 1pt}}
+\setlength{\textfloatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\renewcommand{\bibliofont}{\scriptsize}
+\makeatletter
+\def\section{\@startsection{section}{1}%
+  \z@{.45\linespacing\@plus.2\linespacing}{.28\linespacing}%
+  {\normalfont\scshape\centering}}
+\def\subsection{\@startsection{subsection}{2}%
+  \z@{.40\linespacing\@plus.15\linespacing}{.18\linespacing}%
+  {\normalfont\bfseries}}
+\def\thm@space@setup{\thm@preskip=3.5pt plus 1.5pt minus 1pt \thm@postskip=\thm@preskip}
+\makeatother
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Gauge-Invariant Pure-Phase Peierls Curl and Cross-Timescale Non-Abelian Commutators for Resting-State EEG in Alzheimer's Disease and Frontotemporal Dementia},
+  pdfauthor={Jouni Helminen}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\Rpyth}{R_{\mathrm{pyth}}}
+\newcommand{\DeltaAB}{\Delta_{\mathrm{AB}}}
+\newcommand{\phiAB}{\phi_{\mathrm{AB}}}
+\newcommand{\vPauli}{\mathbf{v}_{\mathrm{Pauli}}}
+\newcommand{\Omegapp}{\Omega_{pp}}
+\newcommand{\OmegaRMS}{\Omega_{\mathrm{RMS}}}
+\newcommand{\Jgrad}{J_{\mathrm{grad}}}
+\newcommand{\Jcurl}{J_{\mathrm{curl}}}
+\newcommand{\Hphase}{H_{\mathrm{phase}}}
+\newcommand{\Hadd}{H_{\mathrm{add}}}
+
+\title[Gauge-Invariant Peierls Curl and Non-Abelian Commutators for AD/FTD EEG]{Gauge-Invariant Pure-Phase Peierls Curl and Cross-Timescale\\ Non-Abelian Commutators for Resting-State EEG in\\ Alzheimer's Disease and Frontotemporal Dementia}
+\author{Jouni Helminen}
+\address{Independent researcher}
+\email{jouni@helminen.co}
+\date{December 8, 2026}
+\keywords{Electroencephalography, Alzheimer's disease, frontotemporal dementia, temporal irreversibility, discrete Hodge decomposition, Peierls gauge invariance, non-Abelian commutator, Lean~4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Routine resting-state scalp EEG power spectral density (PSD) separates Alzheimer's disease (AD) from healthy controls (HC), yet is time-reversal blind, sensitive to referencing and impedance drift, and weak on AD vs.\ frontotemporal dementia (FTD). We formalize and audit two directed-graph operators built from zero-lag coherence $S_{uv}$ and antisymmetric lag current $J_{uv}(\tau)$: the \emph{pure-phase Peierls curl} of $\Hphase(\beta)_{uv}=\widetilde{S}_{uv}\exp(i\beta J_{uv})$, and the \emph{two-operator commutator} $\Omegapp(H_1,H_2)=\langle p|[H_1,H_2 H_1]|p\rangle$. Sixteen algebraic theorems are machine-checked in Lean~4.36.0 with zero custom axioms (standard kernel axioms only), covering single-port chirality censorship, all-orders $U(1)$/$SU(d)$ gauge invariance, $U(2)$ transposition $\sigma_y$-flip, and zero-sum conservation $\sum_p\Omegapp=0$. On narrowband EEG, $J_{uv}(\tau)=\sin(2\pi f\tau)\sin(\Delta\phi)$ induces alpha-slowing confounds at $128/64/32\,\mathrm{ms}$, requiring quarter-cycle lags ($40/24/12\,\mathrm{ms}$) and Individual Alpha Frequency (IAF) controls. On human ECoG (\texttt{ds005574}, $404$ contacts), two-port $J$ ($0.895$ AUROC; $1$-sided block-perm $p=0.00025$ in $4/4$) and single-port $\operatorname{Im}\Omegapp$ ($0.609$; $p\le 0.0152$ in $3/4$) break censorship on cortex, while $0.625\,\mathrm{s}$ pauses sit at chance ($0.450$). Across $88$ scalp EEGs (\texttt{ds004504}, \texttt{derivatives/} and raw), broadband multi-lag $J$ ($12/24/40\,\mathrm{ms}$; $0.8111$ $5$-fold AD/HC) beats \texttt{imCoh} ($0.6619$), \texttt{wPLI} ($0.6096$), and \texttt{PSI} ($0.6046$) on \texttt{derivatives/} (\texttt{PSD+J} $0.8521$, LOO $p=0.147$ n.s.), whereas on raw EEG \texttt{PSD+J} ($0.8160$) matches \texttt{PSD} ($0.8200$) and \texttt{PSD+wPLI} ($0.8399$) ties \texttt{PSD+Cov+J} ($0.8398$). Static alpha clustering survives Age+Sex+IAF control ($p=0.026$), theta curl attenuates ($p=0.48$), no metric separates AD/FTD ($N=59$), and $4$-ch raw and sleep (\texttt{ds004902}) audits bound wearables.
+\end{abstract}
+
+\maketitle
+\raggedbottom
+
+% =============================================================================
+\section{Introduction}\label{sec:intro}
+% =============================================================================
+
+Quantitative resting-state electroencephalography (rsEEG) provides an inexpensive, non-invasive complement to neuroimaging and fluid biomarkers for screening cognitive decline \cite{Jeong2004,Babiloni2020IFCN,Babiloni2020Aging,Rossini2020,Babiloni2021}. Spectral slowing---elevated theta ($4\text{--}8\,\mathrm{Hz}$) and delta power alongside posterior alpha ($8\text{--}13\,\mathrm{Hz}$) attenuation---reliably separates Alzheimer's disease (AD) from cognitively healthy controls (HC) ($\mathrm{AUROC} \approx 0.80\text{--}0.86$) \cite{Jeong2004,Miltiadous2023Data,Miltiadous2023CBMS}. By contrast, differential diagnosis between AD and frontotemporal dementia (FTD) on routine scalp EEG remains notoriously difficult: both dementias share global slowing despite partially distinct neuropathological topographies \cite{Lindau2003,Nishida2011,Miltiadous2023Data}.
+
+From a nonequilibrium physics and signal-processing standpoint, conventional spectral and zero-lag connectivity biomarkers face three structural obstructions, alongside a subtle temporal-lag pitfall rarely audited in empirical time-arrow studies:
+\begin{enumerate}
+  \item \textbf{Exact time-reversal blindness.} Both the single-channel power spectrum $|\widehat{x}_u(\omega)|^2$ and zero-lag covariance $\Sigma_{uv} = \langle x_u(t)x_v(t)\rangle$ are invariant under $t \mapsto -t$, missing the broken detailed balance and directed inter-areal currents characteristic of living cortical dynamics \cite{Lynn2021,Deco2022,Deco2023,delaFuente2023,GonzalezGomez2023}.
+  \item \textbf{Reference-potential contamination and single-operator censorship.} Standard antisymmetric connectivity metrics---including imaginary coherency (\texttt{imCoh}) \cite{Nolte2004}, weighted phase lag index (\texttt{wPLI}) \cite{Stam2007,Vinck2011}, phase slope index (\texttt{PSI}) \cite{Nolte2008}, and raw lag cross-covariance $J_{uv}(\tau)$---suppress zero-lag volume conduction yet conflate curl-free global gradients ($J_{uv} = \phi_v - \phi_u$) with closed-loop circulation (Hodge curl \cite{Jiang2011}). Moreover, embedding $J$ into a single Hermitian graph operator (such as a magnetic Laplacian \cite{Peierls1933,Zhang2021MagNet}) hits \emph{single-port chirality censorship}: any single-node spectral readout of one Hermitian matrix is blind to $H$ vs.\ $H^\top$.
+  \item \textbf{Narrowband $\sin(2\pi f\tau)$ lag-null and spectral-slowing confound.} For narrowband rhythms, $J_{uv}(\tau)$ scales as $\sin(2\pi f\tau)\sin(\Delta\phi)$. Choosing lags near half or three-quarters of an oscillation cycle places exact zeros ($\sin=0$) at band edges or interiors, mechanically converting ordinary Individual Alpha Frequency (IAF) slowing into apparent loop collapse or surge unless quarter-cycle lags and explicit IAF controls are enforced.
+\end{enumerate}
+
+This work develops a machine-checked gauge-theoretic operator framework (Section~\ref{sec:math}), exposes and quantifies the $\sin(2\pi f\tau)$ lag-null confound (Figure~\ref{fig:pipeline-lag}), and executes a strictly leak-free, unified-harness benchmark across three public OpenNeuro datasets ($130$ participants, $168$ recordings): intracranial human ECoG (\texttt{ds005574} \cite{Zada2025}, Section~\ref{sec:ecog}), clinical AD/FTD/HC scalp EEG (\texttt{ds004504} \cite{Miltiadous2023Data}, evaluated on \emph{both} preprocessed \texttt{derivatives/} and raw unprocessed \texttt{sub-XXX/eeg/} files alongside \texttt{imCoh}, \texttt{wPLI}, \texttt{PSI}, topographic PSD, and complexity baselines, Section~\ref{sec:clinical}), and a strict wearable $4$-channel proxy plus paired sleep-deprivation audit (\texttt{ds004902} \cite{Xiang2025}, Section~\ref{sec:wearable}). All formal Lean~4.36.0 proofs (\texttt{SinglePortChiralityCensorship.lean}) and standalone verification tests (\texttt{verify\_paper.py}) are bundled directly with this manuscript.
+
+% =============================================================================
+\section{Mathematical Framework and Machine-Checked Gauge Theorems}\label{sec:math}
+% =============================================================================
+
+\subsection{Two-Port Antisymmetric Currents, Transfer Function, and Hodge Decomposition}\label{subsec:hodge}
+
+Let $X \in \R^{C \times T}$ denote a $C$-electrode cortical recording sampled at rate $f_s$ over $T$ time steps. For each non-constant channel ($\sigma_u := \sqrt{\frac{1}{T}\sum_{t=1}^T (x_u(t)-\mu_u)^2} > 0$), define exact zero-mean unit-variance standardization $\tilde{x}_u(t) := (x_u(t) - \mu_u)/\sigma_u$ (setting $\tilde{x}_u \equiv 0$ on flat channels with $\sigma_u = 0$; no additive floor $\varepsilon$ is added to $\sigma_u$, ensuring consistency with Proposition~\ref{prop:precar}). For any discrete lag $1 \le \tau < T$ (physical delay $\tau_{\mathrm{phys}} = \tau/f_s$), define the empirical lag cross-covariance $C_{uv}(\tau) := \frac{1}{T-\tau}\sum_{t=1}^{T-\tau} \tilde{x}_u(t)\tilde{x}_v(t+\tau)$.
+
+\begin{definition}[Coherence scaffold and two-port antisymmetric lag current]\label{def:sj}
+The \emph{symmetric zero-lag coherence scaffold} $S \in \R^{C \times C}$ and \emph{two-port antisymmetric lag current} $J(\tau) \in \R^{C \times C}$ are
+\begin{equation}\label{eq:sj-def}
+  S_{uv} := \begin{cases} \big|\frac{1}{T}\sum_{t=1}^{T} \tilde{x}_u(t)\tilde{x}_v(t)\big|, & u \neq v, \\ 0, & u = v, \end{cases}
+  \qquad
+  J_{uv}(\tau) := \frac{1}{2}\Big(C_{uv}(\tau) - C_{vu}(\tau)\Big)
+\end{equation}
+(so $S_{uv} = |\operatorname{corr}(x_u,x_v)|$ for non-constant channels and $S_{uv}=0$ if either channel is flat).
+\end{definition}
+
+Under global time reversal $x_u(t) \mapsto x_u(T+1-t)$, every single-channel PSD $|\widehat{x}_u(\omega)|^2$ and scaffold entry $S_{uv}$ is strictly invariant, whereas $J_{uv}(\tau)$ is strictly odd: $J_{uv}(\tau) \mapsto -J_{uv}(\tau)$. Furthermore, for any instantaneous linear volume-conduction mixture $x_u(t) = \sum_m A_{um} s_m(t)$ of zero-mean sources that are mutually uncorrelated \emph{at lag $\tau$} ($\langle s_m(t)s_n(t+\tau)\rangle = 0$ for all $m \neq n$), cross-terms vanish and diagonal terms contribute symmetrically as $\frac{1}{\sigma_u\sigma_v}\sum_m A_{um} A_{vm} R_{mm}(\tau)$, cancelling identically in $J_{uv}(\tau)$ (though field spread still spatially smears genuine lagged interactions).
+
+\noindent\textbf{Narrowband $\sin(2\pi f\tau)$ transfer function.}
+For two narrowband unit-variance oscillations $\tilde{x}_u(t) = \sqrt{2}\cos(2\pi f t)$ and $\tilde{x}_v(t) = \sqrt{2}\cos(2\pi f t - \Delta\phi)$ sampled cleanly over whole cycles, elementary trigonometry yields
+\begin{equation}\label{eq:lag-transfer}
+  J_{uv}(\tau_{\mathrm{phys}}) = \sin(2\pi f \tau_{\mathrm{phys}})\,\sin(\Delta\phi).
+\end{equation}
+Sensitivity to directed phase lag $\sin(\Delta\phi)$ peaks at a \emph{quarter cycle} ($2\pi f\tau_{\mathrm{phys}} = \pi/2$), vanishes identically at half-cycle ($f\tau_{\mathrm{phys}} = 0.5$) and full-cycle ($1.0$) blind spots, and reverses sign on $(0.5, 1.0)$. Consequently, choosing $\tau = (128, 64, 32)\,\mathrm{ms}$ for $(\theta, \alpha, \beta)$ introduces exact zeros at $7.8125\,\mathrm{Hz}$ (theta upper edge / alpha lower edge) and $15.625\,\mathrm{Hz}$ (interior of beta): shifting an alpha peak from $11.0\,\mathrm{Hz}$ down to $8.2\,\mathrm{Hz}$ mechanically attenuates $|\sin(2\pi f\cdot 0.064)|$ from $0.9585$ to $0.1552$---a $6.18\times$ spectral-slowing collapse unrelated to closed-loop topology (Figure~\ref{fig:pipeline-lag}B). Choosing \emph{quarter-cycle lags} $\tau_\theta = 40\,\mathrm{ms}$ ($4\text{--}8\,\mathrm{Hz}$), $\tau_\alpha = 24\,\mathrm{ms}$ ($8\text{--}13\,\mathrm{Hz}$), and $\tau_\beta = 12\,\mathrm{ms}$ ($13\text{--}30\,\mathrm{Hz}$) keeps $\sin(2\pi f\tau_{\mathrm{phys}}) \in [0.771, 1.000]$ strictly positive across every band ($11.0 \to 8.2\,\mathrm{Hz}$ shifts $|\sin|$ by only $1.05\times$).
+
+Viewing $J = J(\tau)$ as an alternating $1$-cochain on the complete graph $K_C$, combinatorial Hodge theory \cite{Jiang2011} orthogonally splits $J$ into curl-free gradient flow and divergence-free circulating curl:
+\begin{equation}\label{eq:hodge}
+  \phi_u := -\frac{1}{C}\sum_{v=1}^{C} J_{uv},
+  \qquad
+  (\Jgrad)_{uv} := \phi_v - \phi_u,
+  \qquad
+  \Jcurl := J - \Jgrad,
+  \qquad
+  \langle \Jgrad, \Jcurl\rangle_F = 0.
+\end{equation}
+
+\begin{lemma}[Physical EEG re-referencing induces a lag-dependent Hodge gradient on $J^{\mathrm{raw}}$]\label{lem:reref-hodge}
+Let $J^{\mathrm{raw}}_{uv}(\tau) := \frac{1}{2}(\langle x_u(t)x_v(t+\tau)\rangle - \langle x_v(t)x_u(t+\tau)\rangle)$ be the unstandardized lag current. Under any additive common-reference shift $x'_u(t) = x_u(t) - r(t)$,
+\begin{equation}\label{eq:reref-shift}
+  J'^{\mathrm{raw}}_{uv}(\tau) = J^{\mathrm{raw}}_{uv}(\tau) + \psi_v(\tau) - \psi_u(\tau),
+  \qquad
+  \psi_u(\tau) := \frac{1}{2}\Big(\langle x_u(t)r(t+\tau)\rangle - \langle r(t)x_u(t+\tau)\rangle\Big),
+\end{equation}
+leaving $(J^{\mathrm{raw}})_{\mathrm{curl}}$ identically invariant at lag $\tau$.
+\end{lemma}
+
+\begin{proof}
+Expanding $(x_u(t)-r(t))(x_v(t+\tau)-r(t+\tau)) - (x_v(t)-r(t))(x_u(t+\tau)-r(t+\tau))$ cancels $r(t)r(t+\tau)$ identically, leaving $[x_u(t)x_v(t+\tau)-x_v(t)x_u(t+\tau)] - [x_u(t)r(t+\tau)-r(t)x_u(t+\tau)] + [x_v(t)r(t+\tau)-r(t)x_v(t+\tau)]$; taking $\frac{1}{2}\langle\cdot\rangle$ gives \eqref{eq:reref-shift}.
+\end{proof}
+
+\begin{remark}[Physical re-referencing vs.\ algebraic $U(1)$ gauge invariance]\label{rem:reref-break}
+Lemma~\ref{lem:reref-hodge} proves exact reference invariance for unstandardized $(J^{\mathrm{raw}})_{\mathrm{curl}}$, and Theorem~\ref{thm:peierls-gauge} proves exact invariance of $\Hphase(\beta)$ under pure gradient phase shifts at fixed $S$. In practical EEG pipelines, however, per-channel z-scoring (dividing by reference-dependent $\sigma_u$) and $S_{uv} = |\operatorname{corr}(x_u,x_v)|$ both change under $x_u \mapsto x_u - r(t)$, breaking exact physical reference invariance. Furthermore, because $\psi_u(\tau)$ depends explicitly on lag $\tau$ and passband, distinct operators at different lags or bands experience \emph{different} physical reference potentials $\psi_u(\tau_1) \neq \psi_u(\tau_2)$ (see Remark~\ref{rem:omega-phys}).
+\end{remark}
+
+\subsection{Single-Port Chirality Censorship}\label{subsec:censorship}
+
+For any Hermitian graph operator $H \in \C^{C \times C}$, reversing all directed currents $J \mapsto -J$ maps $H \mapsto \overline{H} = H^\top$. A fundamental algebraic obstruction restricts single-electrode readouts of any single matrix $H$.
+
+\begin{theorem}[Single-port chirality censorship]\label{thm:censorship}
+Let $R$ be any commutative ring, $H \in R^{C \times C}$ any square matrix, and $P_p = e_p e_p^\top$ the rank-$1$ projector onto port $p \in \{1,\dots,C\}$.
+\begin{enumerate}
+  \item \emph{All-orders diagonal moment invariance:} For every integer $k \ge 0$, $((H^\top)^k)_{pp} = (H^k)_{pp}$.
+  \item \emph{Active single-port control censorship:} For any finite asymmetric sequence $(a_j, b_j, u_j) \in R^3$ ($j=1,\dots,L$) forming $U(H) := \prod_{j=1}^L (a_j H + b_j I + u_j P_p)$, we have $U(H^\top)_{pp} = U(H)_{pp}$.
+  \item \emph{Coupled ancilla censorship:} For any finite ancilla dimension $d \ge 1$ and arbitrary $B_j, V_j \in R^{d \times d}$ forming $G_j(H) := a_j (H \otimes I_d) + (I \otimes B_j) + (P_p \otimes V_j)$, the reduced $d\times d$ ancilla block $\Pi_p(\prod_{j=1}^L G_j(H))$ at port $p$ is identical for $H$ and $H^\top$.
+  \item \emph{Rank-$2$ (two-port) separation witness and order-$3$ loop gauge invariance:} On the $3\times 3$ Hermitian chiral triangle $H_\triangle$ over $\Z[i]$ with unit real edges $(0,1),(0,2)$ and $(H_\triangle)_{1,2}=i$, all single-port observables at $p=0$ agree for $H_\triangle$ and $H_\triangle^\top$, whereas $(H_\triangle^2)_{0,1} = -i \neq +i = ((H_\triangle^\top)^2)_{0,1}$ and gauge-invariantly $(H_\triangle)_{0,1}(H_\triangle^2)_{1,0} = +i \neq -i$. More generally, over any commutative ring $R$ and arbitrary $p, q$, the order-$3$ two-port loop $S_{pq}(S^2)_{qp}$ is invariant under arbitrary diagonal unit gauge $S'_{uv} = u_u^{-1} S_{uv} u_v$ ($u_v u_v^{-1} = 1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows from $(H^\top)^k = (H^k)^\top$. Part~(2) follows by induction on $L$ for the stronger identity $((H^\top)^k U(H^\top))_{pp} = (H^k U(H))_{pp}$ using $(A P_p B)_{pp} = A_{pp} B_{pp}$; Part~(3) follows identically using $\Pi_p((A P_p \otimes V)X) = A_{pp} V \Pi_p(X)$; Part~(4) is direct $3\times 3$ multiplication.
+\end{proof}
+
+\begin{corollary}[Hermitian $1$D Lanczos equivalence; paper-only real/complex analysis]\label{cor:lanczos}
+When $R = \R$ or $\C$ and $H = H^\dagger$ is Hermitian, the real tridiagonal $1$D Lanczos parameters $(a_m(p), b_m(p)^2)$ generated from $e_p$ prior to breakdown ($b_m(p) > 0$) are rational functions of the real moments $\{(H^k)_{pp}\}_{k \ge 0}$ (uniquely fixing each $b_m(p) = +\sqrt{b_m(p)^2} > 0$) and are therefore identical for $H$ and $H^\top = \overline{H}$.
+\end{corollary}
+
+\subsection{Pure-Phase Spherical Peierls Curl and All-Orders Gradient Gauge Invariance}\label{subsec:peierls}
+
+Let $\widetilde{S} = D^{-1/2} S D^{-1/2}$ be the symmetrically degree-normalized coherence scaffold ($D_{uu} = \sum_v |S_{uv}|$, setting $D_{uu}^{-1/2} = 0$ if $D_{uu} \le 10^{-12}$). Given a fixed global coupling $\beta > 0$, define the \emph{pure-phase Peierls operator} \cite{Peierls1933} alongside the unnormalized-modulus additive reference:
+\begin{equation}\label{eq:peierls-ops}
+  \Hphase(\beta)_{uv} := \widetilde{S}_{uv}\exp(i\beta J_{uv}),
+  \qquad
+  \Hadd(\beta) := \widetilde{S} + i\beta \widetilde{J},
+\end{equation}
+where $\widetilde{J} = D^{-1/2} J D^{-1/2}$. (Note that $\Hadd$ scales $\widetilde{J}$ by $D^{-1/2}$ whereas $\Hphase$ places raw $J$ in the unit-modulus phase; because $\Hadd$ inflates $|(\Hadd)_{uv}| = (\widetilde{S}_{uv}^2 + \beta^2 \widetilde{J}_{uv}^2)^{1/2}$ even for pure curl-free gradients, $\Hphase$ is our primary topological curl filter.)
+
+\begin{theorem}[All-orders pure-phase Peierls diagonal $U(1)$ gauge invariance]\label{thm:peierls-gauge}
+Let $R$ be a commutative ring, $S \in R^{C \times C}$, and $u, u^{-1} : \{1,\dots,C\} \to R$ satisfy $u_v u_v^{-1} = 1$ for all $v$. Setting $H_{uv} := u_u^{-1} S_{uv} u_v$ (modeling $u_v = e^{i\beta\phi_v}$ under $J_{uv} \mapsto J_{uv} + \phi_v - \phi_u$), we have $(H^k)_{pp} = (S^k)_{pp}$ for every port $p$ and walk order $k \ge 0$. When $R = \C$, $S = S^\dagger$, and $U = \diag(u)$ is unitary ($u_v^{-1} = \overline{u_v}$), $H = U^\dagger S U$ preserves all Hermitian $1$D Lanczos coefficients $(a_m(p), b_m(p))$ identically. Conversely, nonzero loop flux modifies return moments: on the unit triangle over $\Z[i]$, $(S_\triangle^3)_{00} = 2$ whereas $(H_\triangle^3)_{00} = 0$.
+\end{theorem}
+
+\begin{proof}
+$H = U^{-1} S U \implies H^k = U^{-1} S^k U$, so $(H^k)_{pp} = u_p^{-1}(S^k)_{pp}u_p = (S^k)_{pp}$ by commutativity of $R$. When $U$ is unitary, $H = U^\dagger S U$ is Hermitian with identical inner-product moments and Lanczos norms. On $H_\triangle$, $(H_\triangle^3)_{00} = i + (-i) = 0 \neq 2 = (S_\triangle^3)_{00}$.
+\end{proof}
+
+Executing two batched steps of Hermitian Lanczos \cite{Lanczos1950} from each basis state $e_p$ ($H_{pp} = 0$) on both $\widetilde{S}$ ($\beta=0$) and $\Hphase(\beta)$ gives, for every electrode in the valid set $\mathcal{V}_1 := \{p : b_1(p) > 10^{-12}\}$,
+\begin{equation}\label{eq:lanczos-2step}
+\begin{aligned}
+  b_1(p) &= \|H e_p\|_2, \qquad q_1(p) = \frac{H e_p}{b_1(p)}, \qquad w_1(p) = H q_1(p) - b_1(p) e_p, \\
+  a_1(p) &= \operatorname{Re}\langle q_1(p), w_1(p)\rangle, \qquad b_2(p) = \|w_1(p) - a_1(p) q_1(p)\|_2.
+\end{aligned}
+\end{equation}
+Edge-modulus preservation yields $b_1(\beta; p) \equiv b_1(0; p)$ identically and exact normalized $3$- and $4$-step return-moment identities:
+\begin{equation}\label{eq:polar}
+  a_1(\beta; p) = \frac{(H^3)_{pp}}{b_1(p)^2},
+  \quad
+  \Rpyth(\beta; p)^2 := \frac{a_1(\beta; p)^2 + b_2(\beta; p)^2}{b_1(p)^2} = \frac{(H^4)_{pp}}{b_1(p)^4} - 1,
+  \quad
+  \theta_0(p) := \operatorname{atan2}\!\big(a_1(0; p), b_2(0; p)\big),
+\end{equation}
+taking the nonnegative square root $\Rpyth(\beta; p) := +\sqrt{\Rpyth(\beta; p)^2} \ge 0$.
+Because $\Hphase(\beta)^2$ is Hermitian, $(\Hphase(\beta)^4)_{pp} = \sum_{q=1}^C |(\Hphase(\beta)^2)_{pq}|^2 \ge 0$ is real and nonnegative. Since $\widetilde{S}_{uv} \ge 0$ and $|\Hphase(\beta)_{uv}| = \widetilde{S}_{uv}$, the triangle inequality gives
+\begin{equation}\label{eq:tri-ineq}
+\begin{aligned}
+  0 \le (\Hphase(\beta)^4)_{pp}
+  &= \Bigg|\sum_{u,v,w} \Hphase(\beta)_{pu}\Hphase(\beta)_{uv}\Hphase(\beta)_{vw}\Hphase(\beta)_{wp}\Bigg| \\
+  &\le \sum_{u,v,w} \widetilde{S}_{pu}\widetilde{S}_{uv}\widetilde{S}_{vw}\widetilde{S}_{wp}
+  = (\widetilde{S}^4)_{pp},
+\end{aligned}
+\end{equation}
+proving $\Rpyth(\beta; p) \le \Rpyth(0; p)$ for all $\beta \in \R$ (with Aharonov--Bohm interference \cite{AharonovBohm1959} around closed $4$-cycles of net flux $\Phi_\square$ attenuating contributions by $1-\cos\Phi_\square$). Defining the valid ratio set $\mathcal{V}_2 := \{p \in \mathcal{V}_1 : \Rpyth(0; p) > 10^{-12}\}$, we compute per-electrode invariants and montage arithmetic averages $\bar{f} := \frac{1}{|\mathcal{V}|}\sum_{p\in\mathcal{V}} f(p)$:
+\begin{equation}\label{eq:peierls-invariants}
+\begin{aligned}
+  \DeltaAB R^2(p) &:= \Rpyth(0; p)^2 - \Rpyth(\beta; p)^2 \ge 0, \qquad
+  \DeltaAB a_1(p) := a_1(0; p) - a_1(\beta; p), \\
+  \phiAB(p) &:= \arccos\!\Big(\clip\!\big(\Rpyth(\beta; p)/\Rpyth(0; p), -1, 1\big)\Big)
+\end{aligned}
+\end{equation}
+(setting $\phiAB(p) := 0$ if $\Rpyth(0; p) \le 10^{-12}$). On any simple $3$-node graph (\texttt{Tri3}), every closed $4$-walk backtracks along edges with zero net flux, so $\DeltaAB R^2 \equiv 0$ and $\phiAB \equiv 0$ identically, leaving $\DeltaAB a_1$ and $\theta_0$ active.
+
+\subsection{Non-Abelian \texorpdfstring{$SU(2)/U(2)$}{SU(2)/U(2)} Block-Peierls Operators, Gauge Covariance, and Transposition}\label{subsec:u2}
+
+Packing three band-specific lag currents $\mathbf{J}_{uv} = (J_{\theta,uv}, J_{\alpha,uv}, J_{\beta,uv}) \in \R^3$ and broadband $J^{(0)}_{uv}$ into $2\times 2$ unitary links yields the $2C \times 2C$ Hermitian block operator
+\begin{equation}\label{eq:u2-link}
+  H^{\mathrm{blk}}_{uv} := \widetilde{S}_{uv}\, U_{uv},
+  \qquad
+  U_{uv} := \exp\!\big(i\beta_{U(1)} J^{(0)}_{uv}\big)\,\exp\!\big(i\beta_{SU(2)}\, \mathbf{J}_{uv}\cdot\boldsymbol{\sigma}\big),
+\end{equation}
+where $\boldsymbol{\sigma} = (\sigma_x, \sigma_y, \sigma_z)$ are the Pauli matrices; because $J^{(0)}_{vu} = -J^{(0)}_{uv}$ and $\mathbf{J}_{vu} = -\mathbf{J}_{uv}$ imply $U_{vu} = U_{uv}^\dagger$, $H^{\mathrm{blk}}$ is Hermitian. Because $U_{uv}$ is unitary and $H^{\mathrm{blk}}_{pp} = 0$, the initial $2C \times 2$ block column $W_0(p) := H^{\mathrm{blk}} E_p$ (where $E_p = e_p \otimes I_2$) satisfies $W_0(p)^\dagger W_0(p) = b_1(p)^2 I_2$ identically. For $p \in \mathcal{V}_1$, setting $Q_1(p) := W_0(p)/b_1(p)$, $W_1(p) := H^{\mathrm{blk}} Q_1(p) - b_1(p) E_p$, $A_1(p) := Q_1(p)^\dagger W_1(p) \in \C^{2\times 2}$, and $R_1(p) := W_1(p) - Q_1(p) A_1(p)$, we define the trace-normalized radius, non-Abelian flux angle, Pauli spin vector, and montage-averaged gauge-invariant spin norm:
+\begin{equation}\label{eq:pauli-vec}
+\begin{aligned}
+  \Rpyth^{U(2)}(p) &:= \sqrt{\frac{\|A_1(p)\|_F^2 + \|R_1(p)\|_F^2}{2 b_1(p)^2}}, \qquad
+  \phi_{U(2)}(p) := \arccos\!\Big(\clip\!\big(\Rpyth^{U(2)}(p)/\Rpyth(0;p), -1, 1\big)\Big) \quad (p \in \mathcal{V}_2), \\
+  \vPauli(p) &:= \frac{1}{2}\Tr\big(\boldsymbol{\sigma}\, A_1(p)\big) \in \R^3, \qquad
+  \texttt{u2\_pauli\_norm} := \frac{1}{|\mathcal{V}_1|}\sum_{p\in\mathcal{V}_1} \|\vPauli(p)\|_2
+\end{aligned}
+\end{equation}
+(setting $\phi_{U(2)}(p) := 0$ if $p \notin \mathcal{V}_2$, and denoting the pure-$SU(2)$ ($\beta_{U(1)} = 0$) counterparts by $\phi_{SU(2)}(p)$ and $\Delta_{SU(2)}R^2(p) := \Rpyth(0;p)^2 - (\Rpyth^{SU(2)}(p))^2$). Under a local unitary block gauge $H^{\mathrm{blk}} \mapsto G^\dagger H^{\mathrm{blk}} G$ with $G = \diag(g_1, \dots, g_C)$ ($g_p \in U(2)$), $A_1(p) \mapsto g_p^\dagger A_1(p) g_p$. Thus $\vPauli(p)$ transforms \emph{covariantly} (by an $SO(3)$ rotation determined by the $PSU(2)$ part of $g_p \in U(2)$), whereas its Euclidean norm $\|\vPauli(p)\|_2$, $\Rpyth^{U(2)}(p)$, $\phi_{U(2)}(p)$, $\phi_{SU(2)}(p)$, and $\Delta_{SU(2)}R^2(p)$ are \emph{strictly local-$U(2)$-gauge-invariant} (by contrast, fixed-band-basis montage averages $\bar{v}_x, \bar{v}_y, \bar{v}_z$ in Appendix~\ref{app:features} are diagonal-$U(1)$-invariant only, not local-$SU(2)/U(2)$-invariant).
+
+\begin{theorem}[Non-Abelian block gauge invariance, Kramers breaking, and transposition vs.\ time reversal]\label{thm:u2-kramers}
+Let $H^{\mathrm{blk}}$ be an $n\times n$ matrix of $d\times d$ blocks over a commutative ring $R$, and let $G = \diag(g_1,\dots,g_n)$ be any invertible local block gauge ($g_i g_i^{-1} = g_i^{-1} g_i = I_d$).
+\begin{enumerate}
+  \item \emph{All-orders $SU(d)/U(d)$ block gauge invariance:} For every port $p$ and order $k \ge 0$, letting $M_k := ((H^{\mathrm{blk}})^k)_{pp}$ and $\widetilde{M}_k := ((G^{-1} H^{\mathrm{blk}} G)^k)_{pp}$, both $\Tr(\widetilde{M}_k) = \Tr(M_k)$ and $\Tr(\widetilde{M}_k^2) = \Tr(M_k^2)$.
+  \item \emph{Pure $SU(2)$ Kramers single-port cancellation:} For any $SU(2)$ holonomy $Q_\triangle = \cos(\Phi) I_2 + i\sin(\Phi)(\hat{n}\cdot\boldsymbol{\sigma})$, symmetrization gives $Q_\triangle + Q_\triangle^\dagger = 2\cos(\Phi) I_2$, so $\Tr(\boldsymbol{\sigma}(Q_\triangle + Q_\triangle^\dagger)) = \mathbf{0}$.
+  \item \emph{$U(2)$ dressing, Abelian reversal, and matrix transposition involution:} Dressing $Q_\triangle$ by $e^{i\Phi_0}$ to form $U_\triangle := e^{i\Phi_0} Q_\triangle$ gives
+  \begin{equation}\label{eq:kramers-break}
+    U_\triangle + U_\triangle^\dagger
+    = 2\cos(\Phi_0)\cos(\Phi)\,I_2 - 2\sin(\Phi_0)\sin(\Phi)\,(\hat{n}\cdot\boldsymbol{\sigma}),
+  \end{equation}
+  whose real Pauli vector $\vPauli$ negates identically under pure Abelian flux reversal $\Phi_0 \mapsto -\Phi_0$ at fixed $Q_\triangle$. Under full Hermitian matrix transposition $H^{\mathrm{blk}} \mapsto (H^{\mathrm{blk}})^\top = \overline{H^{\mathrm{blk}}}$ (which maps the dressed holonomy $U_\triangle \mapsto \overline{U_\triangle} = e^{-i\Phi_0}\overline{Q_\triangle}$, conjugating $U_\triangle + U_\triangle^\dagger \mapsto \overline{U_\triangle + U_\triangle^\dagger}$), because $\overline{\sigma_y} = -\sigma_y$ while $\overline{\sigma_x}=\sigma_x$ and $\overline{\sigma_z}=\sigma_z$, \emph{only} the $\sigma_y$ component flips sign: $(v_x, v_y, v_z) \mapsto (v_x, -v_y, v_z)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows from $\widetilde{M}_k = g_p^{-1} M_k g_p$ and cyclicity of trace ($\Tr(g_p^{-1} X g_p) = \Tr(X)$). Part~(2) follows from $Q_\triangle^\dagger = \cos(\Phi)I_2 - i\sin(\Phi)(\hat{n}\cdot\boldsymbol{\sigma})$ and $\Tr(\boldsymbol{\sigma}) = \mathbf{0}$. For Part~(3), expanding $e^{i\Phi_0}Q_\triangle + e^{-i\Phi_0}Q_\triangle^\dagger$ yields \eqref{eq:kramers-break}; negating $\Phi_0$ flips $\sin(\Phi_0)$, whereas entrywise conjugation of the real-coefficient Hermitian matrix $U_\triangle + U_\triangle^\dagger = a_0 I_2 + \vPauli\cdot\boldsymbol{\sigma}$ negates solely the imaginary basis matrix $\sigma_y$.
+\end{proof}
+
+\begin{remark}[Non-invariance under physical global time reversal $J \mapsto -J$]\label{rem:u2-tr}
+Unlike Abelian links, physical global time reversal $(J^{(0)}, \mathbf{J}) \mapsto (-J^{(0)}, -\mathbf{J})$ maps each link $U_{ab} \mapsto U_{ab}^\dagger$, transforming a non-Abelian triangle holonomy $U_{01}U_{12}U_{20} \mapsto U_{01}^\dagger U_{12}^\dagger U_{20}^\dagger \neq (U_{01}U_{12}U_{20})^\dagger = U_{20}^\dagger U_{12}^\dagger U_{01}^\dagger$ whenever the links fail to commute. Consequently, $\vPauli$ and even $\|\vPauli\|_2$ are \emph{not} generally invariant under $J \mapsto -J$ (for example, $U_{01}=e^{0.4i}e^{0.5i\sigma_x}$, $U_{12}=e^{0.3i}e^{0.6i\sigma_y}$, $U_{20}=e^{0.2i}e^{0.4i\sigma_z}$ yields $\|\Delta\vPauli\|_2 = 1.100$ and $|\Delta\|\vPauli\|_2| = 0.301$; verified in \texttt{verify\_paper.py}).
+\end{remark}
+
+\subsection{Cross-Timescale Non-Abelian Single-Port Commutator \texorpdfstring{$\Omegapp$}{Omega\_pp}}\label{subsec:omega}
+
+To break single-operator chirality censorship at individual ports using scalar links, we pair two degree-normalized pure-phase Peierls operators (matching \eqref{eq:peierls-ops}; Frobenius normalization $S^{(k)}/\|S^{(k)}\|_F$ is included for the original-lag historical comparison in Table~\ref{tab:loo}):
+\begin{equation}\label{eq:h-pair}
+  H_k := \widetilde{S}^{(k)} \odot \exp\!\big(i\beta J^{(k)}\big), \qquad k \in \{1, 2\}
+\end{equation}
+(where $\exp(i\beta J^{(k)})$ is applied entrywise, distinct from the $2\times 2$ matrix exponential in \eqref{eq:u2-link}),
+where $S^{(k)}$ is the band-specific scaffold for band pairs (\texttt{ta}: $(H_\theta, H_\alpha)$; \texttt{ab}: $(H_\alpha, H_\beta)$; \texttt{bt}: $(H_\beta, H_\theta)$) and the shared broadband scaffold $S_{\mathrm{br}}$ for cross-lag broadband pairs (\texttt{lag\_fs}: $(H_{\mathrm{fast}}, H_{\mathrm{slow}})$). Notice that the commutator is asymmetric in $(H_1, H_2)$, and for cross-band pairs with distinct scaffolds $\widetilde{S}^{(1)} \neq \widetilde{S}^{(2)}$, $\operatorname{Re}\Omegapp$ is nonzero even at $\beta = 0$ (static cross-band scaffold non-commutativity), whereas $\operatorname{Im}\Omegapp \equiv 0$ at $\beta = 0$ isolates strictly chiral phase currents:
+\begin{equation}\label{eq:omega-def}
+  \Omegapp(H_1, H_2) := \langle p \mid [H_1, H_2 H_1] \mid p\rangle = (H_1 H_2 H_1 - H_2 H_1^2)_{pp}.
+\end{equation}
+
+\begin{theorem}[Shared $U(1)$ gauge invariance, port sign flip, and zero-sum trace conservation of $\Omegapp$]\label{thm:omega}
+Let $H_1, H_2 \in \C^{C \times C}$ be any two Hermitian matrices ($H_k^\dagger = H_k$) and $p \in \{1,\dots,C\}$ any port.
+\begin{enumerate}
+  \item \emph{Exact common-gauge diagonal $U(1)$ invariance:} For any diagonal unitary $U_\phi = \diag(e^{i\phi_1},\dots,e^{i\phi_C})$ shared identically across both operators, $\Omegapp(U_\phi^\dagger H_1 U_\phi, U_\phi^\dagger H_2 U_\phi) = \Omegapp(H_1, H_2)$.
+  \item \emph{Exact single-port signed chirality flip:} Under $(H_1, H_2) \mapsto (H_1^\top, H_2^\top)$,
+  \begin{equation}\label{eq:omega-flip}
+    \operatorname{Im}\Omegapp(H_1, H_2) = -\operatorname{Im}(H_2 H_1^2)_{pp} = \frac{i}{2}\langle p \mid [H_2, H_1^2] \mid p\rangle,
+    \qquad
+    \operatorname{Im}\Omegapp(H_1^\top, H_2^\top) = -\operatorname{Im}\Omegapp(H_1, H_2).
+  \end{equation}
+  \item \emph{Constructive witness:} Pairing $H_1 = H_\triangle$ with real symmetric $H_2 = e_0 e_1^\top + e_1 e_0^\top$ yields $\operatorname{Im}\Omega_{00}(H_1, H_2) = -1$ and $\operatorname{Im}\Omega_{00}(H_1^\top, H_2^\top) = +1$ at port $p=0$.
+  \item \emph{Exact zero-sum trace conservation:} Over any commutative ring $R$ and arbitrary square $H_1, H_2 \in R^{C\times C}$, $\sum_{p=1}^C \Omegapp(H_1, H_2) = \Tr(H_1 H_2 H_1 - H_2 H_1^2) = 0$ identically; in particular, $\sum_{p=1}^C \operatorname{Im}\Omegapp = 0$ and $\sum_{p=1}^C \operatorname{Re}\Omegapp = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows from $U_\phi^\dagger H_1 H_2 H_1 U_\phi$ cancelling $e^{-i\phi_p}e^{+i\phi_p}=1$ on the diagonal. For Part~(2), $(H_1 H_2 H_1)^\dagger = H_1 H_2 H_1 \implies (H_1 H_2 H_1)_{pp} \in \R$, while $(H_2^\top (H_1^\top)^2)_{pp} = ((H_1^2 H_2)^\top)_{pp} = (H_1^2 H_2)_{pp} = \overline{(H_2 H_1^2)_{pp}}$, negating $-\operatorname{Im}(H_2 H_1^2)_{pp}$. Part~(3) is direct arithmetic; Part~(4) follows immediately from cyclicity $\Tr(H_1 H_2 H_1) = \Tr(H_2 H_1^2)$.
+\end{proof}
+
+\begin{remark}[Physical caveats and exact $10$-scalar $\OmegaRMS$ basis]\label{rem:omega-phys}
+Two consequences of Theorem~\ref{thm:omega} govern empirical EEG usage:
+\begin{enumerate}
+  \item \emph{Lag-dependent physical re-referencing does not cancel:} Theorem~\ref{thm:omega}(1) requires a \emph{common} gauge $U_\phi$ shared by $H_1$ and $H_2$. By Lemma~\ref{lem:reref-hodge}, physical re-referencing induces lag- and band-dependent potentials $\psi_u(\tau_1) \neq \psi_u(\tau_2)$, yielding distinct diagonal phases $U_{\phi^{(1)}} \neq U_{\phi^{(2)}}$ that do \emph{not} cancel in $\Omegapp$ (verified numerically in \texttt{verify\_paper.py}: shift $1.72\times 10^{-2}$ vs.\ $1.10\times 10^{-17}$ for shared $U_\phi$).
+  \item \emph{Zero-sum conservation forbids montage-wide signed averages:} By Theorem~\ref{thm:omega}(4), $\frac{1}{C}\sum_p \operatorname{Im}\Omegapp \equiv 0$ identically to machine precision ($\le 1.4\times 10^{-14}$ on real EEG). Feeding zero-sum signed averages into \texttt{StandardScaler} amplifies IEEE-754 rounding noise to unit variance. Accordingly, we retain port-wise signed vectors $\operatorname{Im}\Omegapp \in \R^C$ for within-subject cortical arrow-of-time tests (Section~\ref{sec:ecog}), and exclusively use time-reversal-even RMS/norm summaries $\OmegaRMS^{\mathrm{Im}} := \sqrt{\frac{1}{C}\sum_p (\operatorname{Im}\Omegapp)^2}$ and $\OmegaRMS^{\mathrm{Re}} := \sqrt{\frac{1}{C}\sum_p (\operatorname{Re}\Omegapp)^2}$---defining the exact non-redundant $10$-scalar block $\Omega_{10}$ (Appendix~\ref{app:features})---for cohort-level clinical classification.
+\end{enumerate}
+\end{remark}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_pipeline_and_lag_null.pdf}
+  \caption{Overview of the gauge-invariant operator framework and diagnosis of the $\sin(2\pi f\tau)$ lag-null confound. \textbf{A.}~Pre-CAR standardization (Proposition~\ref{prop:precar}) feeds coherence scaffolds $S$ and quarter-cycle lag currents $J(\tau)$ into pure-phase Peierls $U(1)$, block-Peierls $SU(2)/U(2)$, and cross-timescale $\Omegapp$ operators (machine-checked algebraic core in Lean~4.36.0). \textbf{B.}~Theoretical narrowband transfer gain $|\sin(2\pi f\tau)|$ (eq.~\eqref{eq:lag-transfer}): original lags $(128,64,32)\,\mathrm{ms}$ create exact blind spots at $7.81\,\mathrm{Hz}$ and $15.63\,\mathrm{Hz}$ ($6.18\times$ gain drop under $11 \to 8.2\,\mathrm{Hz}$ alpha slowing), whereas quarter-cycle lags $(40,24,12)\,\mathrm{ms}$ maintain uniform gain $\in [0.77,1.00]$. \textbf{C.}~Empirical $12$-lag $\tau$-sweep on \texttt{ds004504} ($N=88$) confirming sign flip at the $80\,\mathrm{ms}$ theta null ($d=-0.33$), artificial $3/4$-cycle resonance at $128\,\mathrm{ms}$ ($d=+1.27$), and flat beta response at quarter-cycle $12\,\mathrm{ms}$ ($d=+0.01$).}
+  \label{fig:pipeline-lag}
+\end{figure}
+
+\subsection{Lean~4.36.0 Formal Verification and Exact Scope Disclosure}\label{subsec:lean}
+
+The bundled standalone file \texttt{SinglePortChiralityCensorship.lean} ($1{,}581$ lines) formalizes the algebraic core of Theorems~\ref{thm:censorship}--\ref{thm:omega}; it compiles with \texttt{lean -DwarningAsError=true}, builds via \texttt{lake build}, and passes independent kernel checking via \texttt{lake env leanchecker {-}{-}fresh} with zero Mathlib dependencies, zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and zero \texttt{@[extern]}. All $16$ audited theorems rely strictly on Lean~4's standard kernel axioms (\texttt{propext}, \texttt{Quot.sound}, and---for $8/16$ theorems using classical tactics or \texttt{Int} witnesses---\texttt{Classical.choice}; the remaining $8/16$ use \texttt{propext} and \texttt{Quot.sound} only), printed verbatim via \texttt{\#print axioms} (Table~\ref{tab:lean-audit}).
+
+\noindent\textbf{Exact Lean-vs.-prose scope boundary.}
+For complete transparency: (a)~Theorems~\ref{thm:censorship}(1)--(3) fix canonical port \texttt{port0 n} ($p=0$, without loss of generality by basis permutation; note \texttt{entangled\_\allowbreak ancilla\_\allowbreak 1port\_\allowbreak censored} allows $d=0$ vacuously), whereas \texttt{two\_port\_order3\_loop\_gauge\_invariant} and Theorems~\ref{thm:peierls-gauge}, \ref{thm:u2-kramers}(1), and \ref{thm:omega}(1)--(2) quantify over arbitrary ports \texttt{p : Fin n}; (b)~Theorems~\ref{thm:censorship}(4), \ref{thm:peierls-gauge} (witness), \ref{thm:u2-kramers}(2)--(3), and \ref{thm:omega}(2)--(3) are formalized over Gaussian integers \texttt{CInt} ($\Z[i]$) with unconstrained integer entries (without real trigonometric functions $\cos/\sin$ or unitarity constraints, and \texttt{pauliXTrace}, \texttt{pauliYTrace}, \texttt{pauliZTrace} all omit the $\frac{1}{2}$ factor); and (c)~Lemma~\ref{lem:reref-hodge}, eq.~\eqref{eq:lag-transfer}, Corollary~\ref{cor:lanczos}, Theorem~\ref{thm:peierls-gauge}'s unitary $\C$-Lanczos clause, eqs.~\eqref{eq:lanczos-2step}--\eqref{eq:peierls-invariants} (triangle inequality and \texttt{Tri3}), $\exp(i\beta J)$ over $\C$, Block-Lanczos $SO(3)$ covariance, lifting \texttt{u2\_transpose\_flips\_pauliY} from $2\times 2$ \texttt{u2Elem} to the $2C\times 2C$ block matrix $((H^{\mathrm{blk}})^\top)^3_{pp}=\overline{((H^{\mathrm{blk}})^3)_{pp}}$, the intermediate $-\operatorname{Im}(H_2 H_1^2)_{pp} = \frac{i}{2}\langle p|[H_2,H_1^2]|p\rangle$ identity in \eqref{eq:omega-flip} (Lean proves the end-to-end sign flip directly), and Proposition~\ref{prop:precar} are proved analytically on paper and unit-tested in IEEE-754 double precision via the bundled standalone script \texttt{verify\_paper.py}.
+
+\begin{table}[tbp]
+\centering
+\caption{All $16$ Lean~4.36.0 theorems in \texttt{SinglePortChiralityCensorship.lean} (zero custom axioms; standard kernel axioms \texttt{p}=\texttt{propext}, \texttt{Q}=\texttt{Quot.sound}, \texttt{C}=\texttt{Classical.choice}: $8/16$ \texttt{[p,Q]}, $8/16$ \texttt{[p,C,Q]}) and IEEE-754 checks (\texttt{verify\_paper.py}).}
+\label{tab:lean-audit}
+\scriptsize
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Result & Lean~4 Theorem Identifier & Formalized Scope & Axioms & \texttt{verify\_paper.py} Check \\
+\midrule
+Thm.~\ref{thm:censorship}(1) & \texttt{single\_port\_moment\_censorship} & \texttt{CommRing}, \texttt{port0}, all $k\ge 0$ & \texttt{[p,Q]} & $2.86\times 10^{-17}$ ($1.11\times 10^{-15}$ Lanczos) \\
+Thm.~\ref{thm:censorship}(2) & \texttt{active\_1port\_control\_censored} & \texttt{CommRing}, \texttt{port0}, $L$ drives & \texttt{[p,Q]} & $9.49\times 10^{-16}$ ($50$ drives) \\
+Thm.~\ref{thm:censorship}(3) & \texttt{entangled\_ancilla\_1port\_censored} & \texttt{CommRing}, \texttt{port0}, dim $d$ & \texttt{[p,Q]} & $9.04\times 10^{-16}$ ($12$ circuits) \\
+Thm.~\ref{thm:censorship}(4) & \texttt{chiral\_triangle\_2port\_breaks\_censorship} & $3\times 3$ \texttt{CInt} witness & \texttt{[p,C,Q]} & Exact ($-i$ vs.\ $+i$) \\
+Thm.~\ref{thm:censorship}(4) & \texttt{chiral\_triangle\_2port\_gauge\_inv\_loop} & $3\times 3$ \texttt{CInt} order-$3$ loop & \texttt{[p,C,Q]} & Exact ($+i$ vs.\ $-i$) \\
+Thm.~\ref{thm:censorship}(4) & \texttt{two\_port\_order3\_loop\_gauge\_invariant} & \texttt{CommRing}, arb.\ $p,q$ loop inv. & \texttt{[p,Q]} & Exact algebraic identity \\
+Thm.~\ref{thm:peierls-gauge} & \texttt{purePhase\_peierls\_all\_orders\_gauge\_invariant} & \texttt{CommRing}, arb.\ $p$, all $k$ & \texttt{[p,Q]} & $1.24\times 10^{-14}$ ($b_1,\DeltaAB R^2,\DeltaAB a_1$) \\
+Thm.~\ref{thm:peierls-gauge} & \texttt{peierls\_curl\_drops\_return\_moment\_witness} & $3\times 3$ \texttt{CInt} drop $2\to 0$ & \texttt{[p,C,Q]} & Exact ($2 \to 0$) \\
+Thm.~\ref{thm:u2-kramers}(1) & \texttt{nonabelian\_block\_peierls\_all\_orders\_gauge\_invariant} & \texttt{CommRing}, $d\times d$, arb.\ $p,k$ & \texttt{[p,Q]} & $3.47\times 10^{-17}$ ($\|\vPauli\|_2$ inv.) \\
+Thm.~\ref{thm:u2-kramers}(2) & \texttt{pure\_su2\_kramers\_chirality\_cancellation} & Pauli trace over \texttt{CInt} & \texttt{[p,C,Q]} & $1.11\times 10^{-16}$ ($\mathbf{0}$) \\
+Thm.~\ref{thm:u2-kramers}(3) & \texttt{u2\_breaks\_kramers\_and\_flips\_sign} & $b \mapsto -b$ over \texttt{CInt} & \texttt{[p,C,Q]} & $1.67\times 10^{-16}$ ($U(1)$ flip) \\
+Thm.~\ref{thm:u2-kramers}(3) & \texttt{u2\_transpose\_flips\_pauliY} & $U_\triangle \mapsto \overline{U_\triangle}$ (\texttt{u2Elem}) flips $\sigma_y$ (\texttt{CInt}) & \texttt{[p,C,Q]} & $0.00$ ($\sigma_y$ flip; $J\mapsto -J$ counterex.) \\
+Thm.~\ref{thm:omega}(1) & \texttt{two\_op\_single\_port\_shared\_gauge\_invariant} & Shared $U(1)$ (\texttt{CommRing}, arb.\ $p$) & \texttt{[p,Q]} & $1.10\times 10^{-17}$ ($3.48\times 10^{-17}$ EEG) \\
+Thm.~\ref{thm:omega}(2) & \texttt{two\_op\_single\_port\_chiral\_sign\_flip} & Hermitian pair (\texttt{CInt}, arb.\ $p$) & \texttt{[p,C,Q]} & $3.47\times 10^{-18}$ ($6.07\times 10^{-18}$ EEG) \\
+Thm.~\ref{thm:omega}(3) & \texttt{two\_op\_single\_port\_chiral\_witness} & $3\times 3$ \texttt{CInt} ($-1\to +1$) & \texttt{[p,C,Q]} & Exact ($-1 \to +1$) \\
+Thm.~\ref{thm:omega}(4) & \texttt{two\_op\_trace\_zero} & \texttt{CommRing}, $\Tr(\Omega)=0$ & \texttt{[p,Q]} & $5.49\times 10^{-18}$ ($\le 1.4\times 10^{-14}$ EEG) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =============================================================================
+\section{Cohorts, Unified Signal Processing, and Leak-Free Evaluation Protocol}\label{sec:methods}
+% =============================================================================
+
+\subsection{Public Neurophysiological Datasets and Raw-vs.-Derivatives Provenance}\label{subsec:datasets}
+
+All empirical analyses use three publicly archived, BIDS-formatted OpenNeuro datasets ($130$ participants, $168$ recordings):
+\begin{enumerate}
+  \item \textbf{Intracranial Human ECoG (\texttt{ds005574} \cite{Zada2025}):} Four epilepsy-monitoring patients (\texttt{sub-01}: $99$ contacts, \texttt{sub-02}: $90$, \texttt{sub-04}: $143$, \texttt{sub-08}: $72$; $404$ valid MNI contacts) listening to a $30$-min spoken podcast ($64\,\mathrm{Hz}$ high-gamma envelope; non-overlapping $4.0\,\mathrm{s}$ chunks; chronological $65\%$ train [$292$ chunks] to $35\%$ unseen future test [$158$ chunks/patient; $632$ total]).
+  \item \textbf{Clinical Resting-State Scalp EEG in AD and FTD (\texttt{ds004504} \cite{Miltiadous2023Data}):} $N = 88$ eyes-closed resting recordings on $19$-channel $10\text{--}20$ EEG ($500\,\mathrm{Hz}$): \emph{AD} ($n=36$; $24$F/$12$M, age $66.4\pm 7.9$ yr, MMSE $17.8\pm 4.5$, range $4\text{--}23$, posterior IAF CoG $9.04\pm 0.82\,\mathrm{Hz}$), \emph{FTD} ($n=23$; $9$F/$14$M, age $63.7\pm 8.2$ yr, MMSE $22.2\pm 2.6$, range $18\text{--}27$, IAF $9.36\pm 0.86\,\mathrm{Hz}$), and \emph{HC} ($n=29$; $11$F/$18$M, age $67.9\pm 5.4$ yr, MMSE $30.0\pm 0.0$, IAF $9.74\pm 0.57\,\mathrm{Hz}$). Crucially, we audit \emph{both} the public OpenNeuro \texttt{derivatives/} release (preprocessed via $19$-channel ASR and $19$-channel ICA \cite{Miltiadous2023Data}, which spatially mixes all $19$ scalp electrodes) \emph{and} the \textbf{raw unprocessed recordings} (\texttt{sub-XXX/eeg/sub-XXX\_task-eyesclosed\_eeg.set}, zero $19$-channel ASR/ICA) across all $88$ subjects.
+  \item \textbf{Paired Sleep-Deprivation Scalp EEG (\texttt{ds004902} \cite{Xiang2025}):} $N = 38$ complete paired healthy young adults ($17$F/$21$M, age $20.4\pm 1.4$ yr; $76$ eyes-closed recordings) scanned under counterbalanced Normal Sleep (NS) and Total Sleep Deprivation (SD) sessions on the same $19$-channel $10\text{--}20$ layout.
+\end{enumerate}
+
+\subsection{Unified Preprocessing, Quarter-Cycle Lags, and Pre-CAR Gain Immunity}\label{subsec:preproc}
+
+To eliminate all epoch-protocol fragmentation, \emph{every} scalp EEG feature family (PSD, complexity, zero-lag covariance, \texttt{imCoh}, \texttt{wPLI}, \texttt{PSI}, raw $J$, Peierls $U(1)$, $SU(2)/U(2)$, and $\Omega_{10}$) is computed on the \emph{exact same cleaned epochs} at $f_s = 250\,\mathrm{Hz}$ ($2\times$ zero-phase anti-alias decimation from $500\,\mathrm{Hz}$, giving exact $4\,\mathrm{ms}$ lag resolution):
+\begin{itemize}
+  \item First, the target electrode subset ($19$-ch hospital, $4$-ch \texttt{Muse-4} proxy \texttt{F7, F8, T7, T8}, or $3$-ch \texttt{Tri3} \texttt{F7, T7, O2}) is sliced \emph{before} any cross-channel operation (raw \texttt{ds004504} recordings use the clinical \texttt{A1--A2} reference). After $2\times$ anti-alias decimation to $250\,\mathrm{Hz}$, for raw unprocessed \texttt{ds004504} strictly channel-wise zero-phase $50\,\mathrm{Hz}$ notch ($Q=30$) precedes a $4$th-order zero-phase Butterworth bandpass ($1\text{--}42\,\mathrm{Hz}$); for \texttt{derivatives/}, the same $1\text{--}42\,\mathrm{Hz}$ bandpass is applied. Up to $140\,\mathrm{s}$ are loaded, $2.0\,\mathrm{s}$ filter edge margins are trimmed from each end, and at most the first $120\,\mathrm{s}$ of the trimmed trace are retained.
+  \item Local montage CAR is applied strictly within the retained subset (with both standard post-CAR standardization and Proposition~\ref{prop:precar} pre-CAR standardization evaluated side-by-side). Band-limited signals ($\theta$: $4\text{--}8\,\mathrm{Hz}$, $\alpha$: $8\text{--}13\,\mathrm{Hz}$, $\beta$: $13\text{--}30\,\mathrm{Hz}$) are zero-phase filtered on the continuous trimmed CAR trace before slicing into non-overlapping $2.0\,\mathrm{s}$ epochs ($W=500$ samples) with $6\times\mathrm{MAD}$ broadband RMS artifact rejection. Kept-epoch counts are tightly balanced across diagnostic groups on both \texttt{derivatives/} (AD $59.0\pm 1.4$ [$98.4\%$], FTD $58.3\pm 2.2$ [$97.2\%$], HC $59.1\pm 1.9$ [$98.5\%$]; Kruskal--Wallis $p = 0.164$) and raw unprocessed EEG (AD $56.7\pm 3.8$ [$94.4\%$], FTD $55.7\pm 4.1$ [$92.8\%$], HC $56.6\pm 3.7$ [$94.4\%$]; $p = 0.604$), ruling out differential epoch-loss bias.
+  \item Every epoch is standardized per channel (exact $\sigma_u > 0$); scaffolds $S$ and lag currents $J(\tau)$ are averaged across kept epochs. Our primary \emph{quarter-cycle (QC)} lag schedule sets $\tau_\theta = 40\,\mathrm{ms}$, $\tau_\alpha = 24\,\mathrm{ms}$, $\tau_\beta = 12\,\mathrm{ms}$, and broadband fast/slow $(12, 40)\,\mathrm{ms}$ ($\beta = 8.0$ for Abelian Peierls; $(\beta_{U(1)}, \beta_{SU(2)}) = (0, 6.0)$ for pure $SU(2)$ and $(6.0, 6.0)$ for $U(2)$ dressing; $\beta = 6.0$ for $\Omegapp$; sensitivity across $\beta \in \{2,4,6,8,12\}$ and $12$ lags $\tau \in [8, 128]\,\mathrm{ms}$ is reported alongside original lags $128/64/32\,\mathrm{ms}$). Note that broadband $1\text{--}42\,\mathrm{Hz}$ currents (\texttt{TimeArrow\_J\_19ch}, \texttt{qc\_broad\_phi}, \texttt{qc\_om\_lag\_fs}) are multi-octave and therefore still retain interior half-cycle nulls ($12.5/25\,\mathrm{Hz}$ at $40\,\mathrm{ms}$, $20.8\,\mathrm{Hz}$ at $24\,\mathrm{ms}$, and $41.7\,\mathrm{Hz}$ at $12\,\mathrm{ms}$).
+\end{itemize}
+
+\begin{proposition}[Pre-CAR standardization yields exact contact-impedance gain immunity]\label{prop:precar}
+Let $x_u(t) \mapsto g_u x_u(t)$ ($g_u > 0$) be arbitrary static per-electrode multiplicative contact-impedance gains on non-constant channels ($\sigma_u > 0$). If CAR precedes standardization, $x_u^{\mathrm{CAR}}(t) = g_u x_u(t) - \frac{1}{C}\sum_v g_v x_v(t)$ mixes unequal gains across channels. Conversely, if exact channel-wise standardization $\tilde{x}_u(t) = (x_u(t)-\mu_u)/\sigma_u$ precedes CAR, then every $g_u$ cancels identically prior to cross-channel referencing, rendering $S$, $J(\tau)$, Peierls curl, $U(2)$ spin, $\Omegapp$, and relative PSD strictly invariant ($r = 1.000$). (This invariance applies to static multiplicative gains only---not time-varying drift $g_u(t)$, additive sensor noise/mains $\eta_u$, or an initial common physical reference $r(t)$ when channel variances differ, since dividing by reference-dependent $\sigma_u$ precedes CAR subtraction.)
+\end{proposition}
+
+\begin{proof}
+Under $x_u \mapsto g_u x_u$ ($g_u > 0$), $\mu_u \mapsto g_u \mu_u$ and $\sigma_u \mapsto g_u \sigma_u$, leaving $\tilde{x}_u(t)$ unchanged before CAR $\tilde{x}_u - \frac{1}{C}\sum_v \tilde{x}_v$.
+\end{proof}
+
+\subsection{Leak-Free Statistical Evaluation and Unified Cross-Validation Harness}\label{subsec:stats}
+
+To eliminate label leakage, harness fragmentation, and selective reporting completely:
+\begin{itemize}
+  \item \textbf{Zero-leakage univariate screening:} We report signed pooled Cohen's $d$, separate two-sided Welch $t$-test and exact two-sided Mann--Whitney $U$ $p$-values, Benjamini--Hochberg FDR $q$-values \cite{BenjaminiHochberg1995} computed on exact $p_{\mathrm{MW}}$ across all $m = 99$ screened univariate metrics, MMSE Spearman $\rho$ separately over all subjects ($N=88$), within dementia ($n=59$, excluding ceiling-pegged $\mathrm{MMSE}=30$ HC), and within AD ($n=36$), and \emph{raw directional AUROC} ($>0.5$ indicates higher values in AD/Dem; $<0.5$ indicates lower values; \emph{zero} post-hoc sign flipping) with $5{,}000$-resample stratified subject-bootstrap $95\%$ CIs. IAF-controlled performance is measured via strictly fold-local OLS residualization inside LOO (\texttt{feature} $\sim 1 + \mathrm{IAF}$ fit across pooled AD+HC subjects strictly within each training fold, without diagnosis labels), likewise reported as raw directional AUROC (masking self-residualized IAF as ---); we explicitly flag pooled-OLS suppressor effects when a feature correlates with IAF despite null marginal group separation and supplement with multivariable Firth PLRT. Low-EPV AD-vs.-FTD covariate models ($23$ FTD events) use exact Firth-penalized logistic regression \cite{Firth1993,HeinzeSchemper2002} with penalized likelihood-ratio tests (PLRT).
+  \item \textbf{ONE unified multivariate CV harness:} Every feature block in Tables~\ref{tab:loo} and~\ref{tab:wearable} is evaluated under the identical deterministic pipeline: fold-local \texttt{StandardScaler}, fold-local top-$24$ SVD truncation strictly when $p > 24$ (identity when $p \le 24$), and $L_2$ logistic regression ($C = 0.25$; verified insensitive at $C = 0.5$). We report $100\times$ repeated stratified $5$-fold CV (mean AUROC and $95\%$ \emph{repeat-split range}, capturing fold-partition variance rather than subject-level sampling uncertainty) across all configurations, alongside strict LOO (with paired bootstrap vs.\ matched $19$-ch \texttt{Hospital\_PSD} reported in Section~\ref{sec:clinical}) for primary \texttt{derivatives/} and raw columns (--- marks frequency-domain baselines not applicable to pre-CAR or original-lag sweeps). On paired \texttt{ds004902}, LOPO and $100\times$ $5$-fold grouped CV hold out both NS and SD sessions of each test subject simultaneously.
+  \item \textbf{Head-to-head baselines (exact same epochs):} Alongside $19$-ch/4-ch PSD, we compute \texttt{imCoh} \cite{Nolte2004}, \texttt{wPLI} \cite{Stam2007,Vinck2011}, \texttt{PSI} \cite{Nolte2008}, anterior-to-posterior $\log(\theta/\alpha)$ PSD ratio \cite{Lindau2003,Nishida2011}, and spectral entropy $+$ Hjorth mobility/complexity \cite{Miltiadous2023CBMS}.
+\end{itemize}
+
+% =============================================================================
+\section{Intracranial Validation of the Cortical Arrow of Time (\texorpdfstring{\texttt{ds005574}}{ds005574})}\label{sec:ecog}
+% =============================================================================
+
+On direct human intracranial ECoG (\texttt{ds005574}, $404$ MNI contacts), we trained a regularized diagonal-LDA template on the chronological first $65\%$ of $4.0\,\mathrm{s}$ chunks and scored unseen future $4.0\,\mathrm{s}$ chunks against their exact time-reversed twins (lags $31.25, 62.5, 125\,\mathrm{ms}$ for $J$; $15.6\text{--}125\,\mathrm{ms}$ for single-port skewness $S_3$). To account for slow narrative/arousal autocorrelation across consecutive $4\,\mathrm{s}$ chunks, we replaced i.i.d.\ binomial tests with a \textbf{one-sided block-sign permutation test} ($4{,}000$ permutations flipping contiguous $8$-chunk [$32\,\mathrm{s}$] blocks jointly; minimum achievable $p = 1/4001 = 0.00025$). We also directly tested Theorem~\ref{thm:omega}(2) on live cortex via signed single-port $\operatorname{Im}\Omegapp(H_{31.25\,\mathrm{ms}}, H_{125\,\mathrm{ms}}) \in \R^C$ ($\beta = 6.0$), and evaluated pause-only forward-vs.-reverse classification strictly on clean silent inter-word pauses ($\ge 0.70\,\mathrm{s}$ gaps, $0.625\,\mathrm{s}$ windows, $n_{\mathrm{test}}=73$/patient, chronological $65\%/35\%$ split, block-permuted in contiguous groups of $4$ consecutive pauses).
+
+\begin{table}[tbp]
+\centering
+\caption{Intracranial human ECoG arrow-of-time validation (\texttt{ds005574}, $404$ MNI contacts, chronological $65\%/35\%$ future holdout, $158$ unseen $4\,\mathrm{s}$ chunks/patient during spoken narrative listening). One-sided block-permutation $p$-values ($B=8$ contiguous chunks $= 32\,\mathrm{s}$, $4{,}000$ permutations, floor $p=0.00025$) preserve temporal autocorrelation. Passive PSD/Cov sit at exact $0.500$; two-port $J$ ($0.895$, $p=0.00025$ in $4/4$) and signed single-port $\operatorname{Im}\Omegapp$ ($0.609$, $p\le 0.015$ in $3/4$) break chirality censorship on cortex, whereas $0.625\,\mathrm{s}$ pause-only AoT sits at chance ($0.450$).}
+\label{tab:ecog}
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Subject (Ch) & Passive & 1-Port $S_3$ & 2-Port $J$ & Hodge & Curl Match & 1-Port $\operatorname{Im}\Omegapp$ & Pause-Only & Null $J$ \\
+ & PSD/Cov & AUROC & AUROC ($p_{\mathrm{blk}}$) & Grad & DOF & AUROC ($p_{\mathrm{blk}}$) & AoT ($p_{\mathrm{blk}}$) & AUROC \\
+\midrule
+\texttt{sub-01} ($99$)  & $0.500$ & $0.719$ & $\mathbf{0.973}$ ($0.00025$) & $0.776$ & $\mathbf{0.980}$ & $0.648$ ($0.0020$) & $0.466$ ($0.846$) & $0.508$ \\
+\texttt{sub-02} ($90$)  & $0.500$ & $0.630$ & $\mathbf{0.706}$ ($0.00025$) & $0.688$ & $\mathbf{0.689}$ & $0.458$ ($0.778$)  & $0.393$ ($0.968$) & $0.547$ \\
+\texttt{sub-04} ($143$) & $0.500$ & $0.546$ & $\mathbf{0.967}$ ($0.00025$) & $0.865$ & $\mathbf{0.947}$ & $\mathbf{0.703}$ ($0.00025$) & $0.420$ ($0.972$) & $0.470$ \\
+\texttt{sub-08} ($72$)  & $0.500$ & $0.601$ & $\mathbf{0.936}$ ($0.00025$) & $0.787$ & $\mathbf{0.914}$ & $0.628$ ($0.0152$) & $0.520$ ($0.371$) & $0.473$ \\
+\midrule
+\textbf{4-Human Mean}   & $\mathbf{0.500}$ & $0.624$ & $\mathbf{0.895}$ ($4/4$ sig.) & $0.779$ & $\mathbf{0.883}$ & $\mathbf{0.609}$ ($3/4$ sig.) & $0.450$ ($0/4$ sig.) & $\mathbf{0.499}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ecog} and Figure~\ref{fig:ecog-sleep}A establish four direct empirical results on human cortex (during stimulus-driven spoken narrative listening, not intrinsic resting state):
+\begin{enumerate}
+  \item \textbf{Two-port currents robustly survive autocorrelation-preserving block permutations:} Passive PSD ($\le 1.46\times 10^{-11}$) and zero-lag covariance ($\le 8.88\times 10^{-16}$) sit at exact $0.500$, and stationary time-reversible surrogates collapse to $0.499$. Two-port $J_{uv}$ reaches $0.895$ mean AUROC ($82.4\%$ acc) with one-sided $32\,\mathrm{s}$ block-permutation $p = 0.00025$ (floor $1/4001$) in all four patients.
+  \item \textbf{Matched-DOF Hodge curl beats global gradient:} Restricting $\Jcurl$ to the exact same $C-1$ degrees of freedom as $\Jgrad$---by selecting the top-$(C-1)$ strongest pairwise curl entries strictly on the chronological $65\%$ training split---yields $0.883$ vs.\ $0.779$ (while raw curl energy $94.2\%$ sits below the $(C-2)/C = 97.9\%$ random skew-symmetric null, indicating enriched structured feedforward gradient alongside predictive multi-pathway curl rather than rigid $3$-cycles).
+  \item \textbf{Signed single-port $\operatorname{Im}\Omegapp$ breaks single-operator censorship on live cortex:} On real ECoG, $\operatorname{Im}\Omegapp(H_{31.25\,\mathrm{ms}}, H_{125\,\mathrm{ms}})$ obeyed exact time-reversal sign flip ($\max|\operatorname{Im}\Omegapp(t) + \operatorname{Im}\Omegapp(-t)| \le 6.9\times 10^{-18}$) and classified forward vs.\ reversed future cortical segments from purely single-electrode diagonal entries at $0.609$ mean AUROC ($0.648, 0.703, 0.628$; one-sided block-perm $p = 0.0020, 0.00025, 0.0152$ in $3/4$ patients, null on \texttt{sub-02} at $0.458$), directly confirming Theorem~\ref{thm:omega}(2) on stimulus-driven cortical data while trailing single-port skewness $S_3$ ($0.624$) and full pairwise $J$ ($0.895$).
+  \item \textbf{Honest refutation of short-pause ($0.625\,\mathrm{s}$) persistence:} Isolating $0.625\,\mathrm{s}$ silent pauses ($40$ samples at $64\,\mathrm{Hz}$) yields pause-only forward-vs.-reverse AUROC of $0.450$ ($p \ge 0.37$ in $4/4$ patients). At $T=40$ samples, un-debiased Frobenius norms $\|J\|_F$ are dominated by finite-sample variance ($\propto (T-\tau)^{-1/2}$), so short-window $\|J\|_F$ ratios near $1.0$ cannot be interpreted as persistent directional flow during brief pauses; longer resting-state windows ($2.0\,\mathrm{s}$–$120\,\mathrm{s}$) are required to measure resting irreversibility.
+\end{enumerate}
+
+% =============================================================================
+\section{Clinical Scalp EEG Benchmarks on AD and FTD (\texorpdfstring{\texttt{ds004504}}{ds004504})}\label{sec:clinical}
+% =============================================================================
+
+\subsection{The \texorpdfstring{$\sin(2\pi f\tau)$}{sin(2 pi f tau)} Lag-Null Audit and IAF Spectral-Slowing Decomposition}\label{subsec:lag-audit}
+
+Before evaluating classification, we audited our narrowband transfer identity \eqref{eq:lag-transfer} across all $12$ lags $\tau \in \{8,\allowbreak 12,\allowbreak 16,\allowbreak 20,\allowbreak 24,\allowbreak 32,\allowbreak 40,\allowbreak 48,\allowbreak 64,\allowbreak 80,\allowbreak 96,\allowbreak 128\}\,\mathrm{ms}$ on \texttt{ds004504} ($N=88$, unified $2.0\,\mathrm{s}$ $6\times\mathrm{MAD}$ epochs; Figure~\ref{fig:pipeline-lag}C and Table~\ref{tab:univariate}). The empirical sweep completely confirms the theoretical confound:
+\begin{itemize}
+  \item \textbf{Theta ($4\text{--}8\,\mathrm{Hz}$):} At clean quarter-cycle $\tau = 40\,\mathrm{ms}$ ($\sin \in [0.84, 1.00]$), pure-phase $\phi_{\mathrm{AB},\theta}$ exhibits a real AD-vs.-HC elevation ($d = +0.685$, Welch $p = 7.96\times 10^{-3}$, exact MW $p = 6.37\times 10^{-3}$, FDR $q = 0.024$, directional AUROC $= 0.6964$; raw EEG $0.6868$), consistent across $\beta \in [2, 12]$ (AUROC $0.696\text{--}0.703$). Crucially, when $\tau$ crosses the half-cycle null at $80\,\mathrm{ms}$, AD's slowed $\sim 6.25\,\mathrm{Hz}$ theta center ($6.25\times 0.080 = 0.5$) is selectively nulled relative to band edges, reversing group-contrast Cohen's $d$ of even $\phi_{\mathrm{AB},\theta} \ge 0$ to $-0.33$, before rebounding sharply to $d = +1.274$ ($p_{\mathrm{MW}} = 9.05\times 10^{-6}$, AUROC $= 0.8094$) at three-quarter-cycle $128\,\mathrm{ms}$ (which resonates at $5.86\,\mathrm{Hz}$ while nulling $7.81\,\mathrm{Hz}$). Moreover, controlling for posterior IAF CoG ($r_s = -0.589$ with $\phi_{\mathrm{AB},\theta}$) attenuates quarter-cycle $\phi_{\mathrm{AB},\theta}$ to IAF-residualized AUROC $= 0.569$ ($p = 0.315$), showing that most of the apparent theta loop surge tracks spectral slowing rather than pure frequency-independent topology.
+  \item \textbf{Alpha ($8\text{--}13\,\mathrm{Hz}$) and Beta ($13\text{--}30\,\mathrm{Hz}$):} At quarter-cycle $\tau = 24\,\mathrm{ms}$, alpha pure-phase curl $\DeltaAB R^2_\alpha$ is modest and non-significant after multiplicity ($d = -0.401$, $p_{\mathrm{MW}} = 0.103$, $q = 0.223$; directional IAF-resid $0.408$ [$0.592$ reversed], $p = 0.195$). At quarter-cycle $\tau = 12\,\mathrm{ms}$, beta $\phi_{\mathrm{AB},\beta}$ collapses to an exact null ($d = +0.006$, $p_{\mathrm{MW}} = 0.974$, AD/FTD $= 0.5133$), proving that the negative $32\,\mathrm{ms}$ beta contrast ($d_{\mathrm{AC}} = -0.539$, AD/FTD $= 0.2802$, $p_{\mathrm{MW,AF}} = 0.004$) was an artifact of the $15.625\,\mathrm{Hz}$ sign flip inside beta.
+  \item \textbf{What genuinely survives IAF, age, and sex control:} Static zero-lag alpha Lanczos geometry---which has \emph{zero} lag parameter $\tau$---strongly survives both fold-local IAF residualization and direct multivariable Firth-penalized logistic regression (adjusting for age, sex, and IAF simultaneously on AD vs.\ HC, $N=65$, directly addressing the AD/HC sex imbalance): $(b_2/b_1)_\alpha$ reaches $d = +0.716$ ($p_{\mathrm{MW}} = 1.32\times 10^{-4}$, $q = 0.001$, AD/HC $= 0.7701$; \textbf{raw EEG $= 0.8056$}) with directional IAF-residualized AUROC $= \mathbf{0.723}$ ($p = 1.73\times 10^{-3}$; Firth Age+Sex $\mathrm{OR}=2.08$, $p=0.0128$; Age+Sex+IAF $\mathrm{OR}=\mathbf{1.89}$, $\mathbf{p=0.0255}$), and $\theta_{0,\alpha}$ attains $d = -0.673$ ($p_{\mathrm{MW}} = 1.06\times 10^{-3}$, $q = 0.005$; raw EEG $0.2184$, i.e.\ $0.7816$ reversed) with directional IAF-residualized AUROC $= \mathbf{0.276}$ ($p = 1.65\times 10^{-3}$; Firth Age+Sex $\mathrm{OR}=0.52$, $p=0.0213$; Age+Sex+IAF $\mathrm{OR}=\mathbf{0.53}$, $\mathbf{p=0.0234}$; Figure~\ref{fig:dists-topo}B and Figure~\ref{fig:cv-iaf}B). By contrast, quarter-cycle $\phi_{\mathrm{AB},\theta}$ ($40\,\mathrm{ms}$) survives Age+Sex ($\mathrm{OR}=1.94$, $p=0.0122$) but collapses once IAF is added ($\mathrm{OR}=1.27$, $p=0.479$), matching IAF-residualized attenuation ($0.569$, $p=0.315$), while $\log(\theta/\alpha)$ PSD remains strongly significant ($\mathrm{OR}=3.64$, $p=8.1\times 10^{-4}$). Note two caveats of pooled-OLS IAF residualization in Table~\ref{tab:univariate}: (i)~it can unmask conditional/suppressor differences on features correlated with IAF despite null marginal separation (e.g.\ \texttt{Spectral entropy}: unadjusted $0.5010$ vs.\ IAF-res $0.675$, $p=0.017$; Firth Age+Sex $p=0.686$ vs.\ Age+Sex+IAF $\mathrm{OR}=2.39$, $p=0.0131$); and (ii)~three confounded original-lag metrics (\texttt{orig\_theta\_phi} $.694^*$, \texttt{orig\_u2\_pauli\_norm} $.291^*$, \texttt{orig\_om\_ta\_re\_rms} $.296^*$) retain $p < 0.01$ after linear IAF CoG control because IAF CoG is a linear alpha-peak proxy that leaves broad $\theta/\alpha$ power ratio ($.728^*$) and static scaffold geometry untouched.
+  \item \textbf{Within-dementia vs.\ pooled MMSE correlations:} Across all $N=88$ subjects, pooled MMSE Spearman $\rho$ is inflated by the $29$ HC subjects pegged at $\mathrm{MMSE}=30.0$. Excluding HC (within dementia $n=59$, and within AD $n=36$), \emph{neither} spectral ratios ($\log(\theta/\alpha)$: $\rho_{59}=-0.146$, $p=0.269$; $\rho_{36}=-0.080$), nor IAF ($\rho_{59}=+0.144$), nor phase connectivity (\texttt{wPLI} $\alpha$: $\rho_{59}=+0.029$), nor quarter-cycle Peierls/$\Omegapp$ ($\rho_{59} \in [-0.169, +0.186]$, all $p \ge 0.158$) tracks within-dementia MMSE severity significantly (Table~\ref{tab:univariate}; the apparent $\rho_{59} = +0.518$, $p = 2.6\times 10^{-5}$ on confounded \texttt{orig\_beta\_phi} reflects the $15.625\,\mathrm{Hz}$ beta sign flip interacting with the AD/FTD MMSE gap).
+\end{itemize}
+
+\begin{table}[tbp]
+\centering
+\caption{Zero-leakage univariate audit on $19$-channel clinical scalp EEG (\texttt{ds004504}, unified $2.0\,\mathrm{s}$ $6\times\mathrm{MAD}$ epochs, $N=88$). \emph{All} AUROC columns (\texttt{AC}, \texttt{AF}, \texttt{IAF-res}, \texttt{Raw AC}) are \emph{raw directional} ($>0.5$: higher in AD; $<0.5$: lower in AD; zero sign-flip leakage; self-residualized IAF masked as ---). Separate Welch ($p_{\mathrm{W}}$) and exact Mann--Whitney ($p_{\mathrm{MW}}$) $p$-values plus BH-FDR $q_{\mathrm{AC}}$ (computed on $p_{\mathrm{MW}}$ across all $m=99$ screened metrics) are shown alongside within-dementia MMSE $\rho_{59}$ (excluding HC$=30$).}
+\label{tab:univariate}
+\scriptsize
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Family & Biomarker (19-ch) & $d_{\text{AC}}$ & $p_{\mathrm{W}}$ & $p_{\mathrm{MW}}$ & $q_{\mathrm{AC}}$ & $\rho_{88}$ & $\rho_{59}$ & AC & AF & IAF-res & Raw AC \\
+\midrule
+Spectral / & $\log(\theta/\alpha\text{ rel.\ PSD})$ & $+1.570$ & $2.3\times 10^{-8}$ & $3.3\times 10^{-7}$ & $<.001$ & $-.495$ & $-.146$ & $.8496$ & $.6304$ & $\mathbf{.728}^*$ & $.8496$ \\
+Topographic & Posterior IAF CoG (Hz) & $-0.992$ & $1.5\times 10^{-4}$ & $2.5\times 10^{-4}$ & $.002$ & $+.342$ & $+.144$ & $.2404$ & $.3696$ & --- & $.2318$ \\
+Baselines & Ant./Post.\ $\log(\theta/\alpha)$ & $-0.754$ & $3.3\times 10^{-3}$ & $1.0\times 10^{-2}$ & $.032$ & $+.201$ & $+.099$ & $.3142$ & $.3514$ & $.463$ & $.2471$ \\
+ & Spectral entropy & $+0.063$ & $8.0\times 10^{-1}$ & $1.00$ & $.995$ & $+.030$ & $+.130$ & $.5010$ & $.4517$ & $.675$ & $.3927$ \\
+\midrule
+Phase-Lag & \texttt{wPLI} $\theta$ (mean) & $+0.465$ & $6.3\times 10^{-2}$ & $1.3\times 10^{-1}$ & $.257$ & $-.155$ & $-.023$ & $.6121$ & $.5205$ & $.496$ & $.6600$ \\
+Baselines & \texttt{wPLI} $\alpha$ (mean) & $-0.535$ & $3.5\times 10^{-2}$ & $1.8\times 10^{-2}$ & $.052$ & $+.247$ & $+.029$ & $.3295$ & $.5229$ & $.427$ & $.3487$ \\
+ & \texttt{imCoh} $\theta$ (RMS) & $+0.385$ & $1.2\times 10^{-1}$ & $2.2\times 10^{-1}$ & $.394$ & $-.118$ & $-.003$ & $.5900$ & $.5048$ & $.481$ & $.6140$ \\
+ & \texttt{imCoh} $\alpha$ (RMS) & $-0.387$ & $1.2\times 10^{-1}$ & $5.3\times 10^{-2}$ & $.131$ & $+.214$ & $+.017$ & $.3592$ & $.5435$ & $.445$ & $.3697$ \\
+ & \texttt{PSI} $\theta$ (RMS) & $-0.236$ & $3.6\times 10^{-1}$ & $9.3\times 10^{-1}$ & $.993$ & $+.017$ & $+.034$ & $.4933$ & $.4903$ & $.376$ & $.5345$ \\
+\midrule
+Quarter-Cycle & Static $\theta_{0,\alpha}$ (0-lag) & $-0.673$ & $9.6\times 10^{-3}$ & $1.1\times 10^{-3}$ & $.005$ & $+.261$ & $-.169$ & $.2663$ & $.5507$ & $\mathbf{.276}^*$ & $.2184$ \\
+Peierls & Static $(b_2/b_1)_\alpha$ (0-lag) & $+0.716$ & $6.0\times 10^{-3}$ & $1.3\times 10^{-4}$ & $.001$ & $-.306$ & $+.100$ & $.7701$ & $.5181$ & $\mathbf{.723}^*$ & $.8056$ \\
+($40/24/12\,\mathrm{ms}$) & \texttt{qc\_theta\_j\_rms} (raw $J$) & $+0.476$ & $6.3\times 10^{-2}$ & $7.8\times 10^{-3}$ & $.027$ & $-.222$ & $+.037$ & $.6916$ & $.5374$ & $.533$ & $.6724$ \\
+ & \texttt{qc\_theta\_phi} ($\phiAB$, $40\,\mathrm{ms}$) & $+0.685$ & $8.0\times 10^{-3}$ & $6.4\times 10^{-3}$ & $.024$ & $-.231$ & $+.048$ & $.6964$ & $.5302$ & $.569$ & $.6868$ \\
+ & \texttt{qc\_alpha\_dR2} ($24\,\mathrm{ms}$) & $-0.401$ & $1.2\times 10^{-1}$ & $1.0\times 10^{-1}$ & $.223$ & $+.189$ & $-.024$ & $.3812$ & $.5773$ & $.408$ & $.3640$ \\
+ & \texttt{qc\_beta\_phi} ($12\,\mathrm{ms}$) & $+0.006$ & $9.8\times 10^{-1}$ & $9.7\times 10^{-1}$ & $.995$ & $+.083$ & $+.186$ & $.4971$ & $.5133$ & $.528$ & $.4895$ \\
+ & \texttt{qc\_broad\_phi} ($40\,\mathrm{ms}$) & $-0.066$ & $8.0\times 10^{-1}$ & $6.0\times 10^{-1}$ & $.819$ & $-.049$ & $-.094$ & $.5393$ & $.5857$ & $.383$ & $.5220$ \\
+ & \texttt{qc\_u2\_pauli\_norm} & $+0.180$ & $4.8\times 10^{-1}$ & $2.8\times 10^{-1}$ & $.461$ & $-.118$ & $-.102$ & $.5785$ & $.5688$ & $.435$ & $.5565$ \\
+\midrule
+Quarter-Cycle & \texttt{qc\_om\_ta\_re\_rms} ($\theta\text{--}\alpha$) & $-0.597$ & $2.1\times 10^{-2}$ & $7.5\times 10^{-3}$ & $.027$ & $+.250$ & $-.013$ & $.3075$ & $.4964$ & $.374$ & $.2883$ \\
+$\OmegaRMS$ & \texttt{qc\_om\_ab\_im\_rms} ($\alpha\text{--}\beta$) & $-0.598$ & $2.2\times 10^{-2}$ & $2.0\times 10^{-2}$ & $.055$ & $+.210$ & $-.019$ & $.3314$ & $.4831$ & $.379$ & $.3669$ \\
+($\beta = 6.0$) & \texttt{qc\_om\_lag\_fs\_im\_rms} ($12/40$) & $+0.532$ & $3.3\times 10^{-2}$ & $7.6\times 10^{-2}$ & $.179$ & $-.185$ & $-.081$ & $.6293$ & $.5628$ & $.586$ & $.7002$ \\
+ & \texttt{qc\_om\_lag\_fs\_re\_rms} ($12/40$) & $+0.204$ & $4.1\times 10^{-1}$ & $6.5\times 10^{-1}$ & $.859$ & $-.007$ & $-.020$ & $.5335$ & $.6111$ & $.490$ & $.4904$ \\
+\midrule
+Original Lags & \texttt{orig\_theta\_phi} ($128\,\mathrm{ms}$) & $+1.274$ & $2.6\times 10^{-6}$ & $9.1\times 10^{-6}$ & $<.001$ & $-.419$ & $-.009$ & $.8094$ & $.5254$ & $\mathbf{.694}^*$ & $.7557$ \\
+(Confounded: & \texttt{orig\_alpha\_dR2} ($64\,\mathrm{ms}$) & $-0.464$ & $6.9\times 10^{-2}$ & $5.1\times 10^{-2}$ & $.130$ & $+.221$ & $+.025$ & $.3582$ & $.5326$ & $.454$ & $.3506$ \\
+$128/64/32$) & \texttt{orig\_beta\_phi} ($32\,\mathrm{ms}$) & $-0.539$ & $4.2\times 10^{-2}$ & $1.3\times 10^{-1}$ & $.260$ & $+.268$ & $+.518$ & $.3898$ & $.2802$ & $.419$ & $.4186$ \\
+ & \texttt{orig\_u2\_pauli\_norm} & $-0.968$ & $4.7\times 10^{-4}$ & $8.6\times 10^{-4}$ & $.005$ & $+.326$ & $+.088$ & $.2625$ & $.4505$ & $\mathbf{.291}^*$ & $.2625$ \\
+ & \texttt{orig\_om\_ta\_re\_rms} & $-1.049$ & $7.2\times 10^{-5}$ & $2.2\times 10^{-6}$ & $<.001$ & $+.452$ & $+.156$ & $.1724$ & $.3780$ & $\mathbf{.296}^*$ & $.2031$ \\
+ & \texttt{orig\_om\_lag\_fs\_im\_rms} ($32/128$) & $+1.063$ & $5.3\times 10^{-5}$ & $1.2\times 10^{-5}$ & $<.001$ & $-.426$ & $-.122$ & $.8056$ & $.6147$ & $.611$ & $.8132$ \\
+ & \texttt{orig\_om\_lag\_fs\_re\_rms} ($32/128$) & $+0.249$ & $3.3\times 10^{-1}$ & $2.6\times 10^{-1}$ & $.446$ & $-.091$ & $-.124$ & $.5833$ & $.6522$ & $.448$ & $.6044$ \\
+\bottomrule
+\multicolumn{12}{@{}l@{}}{\scriptsize $^*$IAF-res exact MW $p < 0.01$. All AD/FTD FDR $q_{\mathrm{AF}} \ge 0.21$ ($m=99$). \texttt{orig\_om\_*} rows use Frobenius $S/\|S\|_F$; \texttt{qc\_om\_*} use degree $\widetilde{S}$.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_clinical_distributions_and_topographies.pdf}
+  \caption{Clinical scalp EEG group distributions and $19$-channel $10\text{--}20$ difference topographies on \texttt{ds004504} ($N=88$: $36$~AD, $23$~FTD, $29$~HC; unified $2.0\,\mathrm{s}$ $6\times\mathrm{MAD}$ epochs, quarter-cycle lags). \textbf{A--C.}~Violin/strip distributions (median and IQR bars) of quarter-cycle $\phi_{\mathrm{AB},\theta}$ ($40\,\mathrm{ms}$), static zero-lag alpha clustering $(b_2/b_1)_\alpha$ (robustly surviving IAF control), and cross-timescale commutator $\OmegaRMS^{\mathrm{Im}}$ ($12/40\,\mathrm{ms}$, showing substantial AD/FTD overlap). \textbf{D--F.}~Group-mean $10\text{--}20$ scalp topographies (AD minus HC) for $\Delta\phi_{\mathrm{AB},\theta}$, $\Delta(\DeltaAB R^2_\alpha)$, and $\Delta|\operatorname{Im}\Omegapp|$.}
+  \label{fig:dists-topo}
+\end{figure}
+
+\subsection{Unified Cross-Validation Benchmarks: Quarter-Cycle Currents vs.\ Phase-Connectivity Baselines}\label{subsec:unified-cv}
+
+Table~\ref{tab:loo} and Figure~\ref{fig:cv-iaf}A report \emph{every} feature block under our single unified CV harness ($100\times$ repeated stratified $5$-fold CV and LOO, fold-local SVD-$24$ if $p > 24$, $L_2$ $C = 0.25$) across both \texttt{derivatives/} and raw unprocessed \texttt{sub-XXX/eeg/} recordings, plus Proposition~\ref{prop:precar} pre-CAR standardization:
+
+\begin{enumerate}
+  \item \textbf{Broadband multi-lag $J$ ($12/24/40\,\mathrm{ms}$) outperforms phase baselines on \texttt{derivatives/}, with modest/mixed fusion gains:} On \texttt{derivatives/}, broadband multi-lag \texttt{TimeArrow\_J\_19ch} ($12, 24, 40\,\mathrm{ms}$) achieves $0.8111$ $5$-fold CV ($0.8305$ LOO) on AD/HC and $0.7986$ ($0.8404$ LOO) on Dem/HC---exceeding $684$-feature \texttt{imCoh} ($0.6619$ / $0.6552$), \texttt{wPLI} ($0.6096$ / $0.5738$; paired vs.\ PSD $p = 0.003$), and \texttt{PSI} ($0.6046$ / $0.5891$; $p = 0.023$) by $+15\text{--}21\,\mathrm{pp}$ (noting two structural asymmetries: \texttt{TimeArrow\_J\_19ch} bundles signed $\overline{J}_{uv}$, unsigned $\overline{|J_{uv}|}$, fixed-lag $\{8,16,32,64\}\,\mathrm{ms}$ $S_3$ RMS, and within-recording self-arrow AUROC, whereas \texttt{imCoh}/\texttt{wPLI}/\texttt{PSI} pass edge arrays alone, and unweighted SVD-$24$ allows $684$ noisy edges to dilute $108$ PSD features during fusion). Fusing \texttt{PSD + TimeArrow\_J} on \texttt{derivatives/} lifts AD/HC to $\mathbf{0.8521}$ $5$-fold ($\mathbf{0.8688}$ LOO, $+7.1\,\mathrm{pp}$ over PSD LOO $0.7979$, non-significant paired $p = 0.147$) and Dem/HC to $\mathbf{0.8413}$ $5$-fold ($\mathbf{0.8609}$ LOO, $+7.5\,\mathrm{pp}$ over PSD LOO $0.7861$, nominal uncorrected paired $p = 0.037$). By contrast, fusing \texttt{PSD + wPLI} ($0.7749$) or \texttt{PSD + imCoh} ($0.7830$) degrades AD/HC on \texttt{derivatives/} relative to PSD alone ($0.8099$). Under Proposition~\ref{prop:precar} pre-CAR standardization on \texttt{derivatives/}, \texttt{PSD + TimeArrow\_J} reaches $\mathbf{0.8594}$ $5$-fold ($\mathbf{0.8793}$ LOO) on AD/HC.
+  \item \textbf{Compact $5\text{--}10$ scalar summaries vs.\ static zero-lag geometry (\texttt{Static\_Polar\_4sc}) and strictly chiral subsets:} On \texttt{derivatives/} AD/HC, quarter-cycle \texttt{Spherical\_Peierls\_5sc} ($0.7086$ $5$-fold; $0.7260$ raw), \texttt{NonAbelian\_SU2\_U2\_7sc} ($0.7407$; $0.7275$ raw), and clean $\Omega_{10}$ ($0.7090$; $0.7404$ raw) all surpass $684$-feature \texttt{imCoh}, \texttt{wPLI}, and \texttt{PSI}. Crucially, however, attributing this performance to directed circulation alone would overstate the data: on raw unprocessed EEG, purely static zero-lag \texttt{Static\_Polar\_4sc} ($0.7617$, zero time-arrow $J$) outperforms \texttt{Spherical\_Peierls\_5sc} ($0.7260$, which includes static $\theta_{0,\alpha}$), \texttt{NonAbelian\_SU2\_U2\_7sc} ($0.7275$), and $\Omega_{10}$ ($0.7404$, driven by static/cross-band $\operatorname{Re}\Omegapp$), whereas strictly chiral \texttt{Abelian\_3band\_U1\_3sc} ($0.6248$ raw) and \texttt{Omega\_Im\_Only\_6sc} ($0.6729$ raw) trail raw \texttt{imCoh} ($0.7344$) and \texttt{wPLI} ($0.7075$). Moreover, restricting \texttt{NonAbelian\_SU2\_U2\_7sc} strictly to its $4$ local-$U(2)$-gauge-invariant scalars (omitting fixed-basis $\bar{v}_x,\bar{v}_y,\bar{v}_z$) drops AD/HC to $0.3908$ (\texttt{derivatives/}; $0.3753$ raw Pre-CAR), proving that \texttt{NonAbelian\_SU2\_U2\_7sc}'s $0.7407$ arises from the fixed-band-basis Pauli averages rather than local-$U(2)$-invariant norms.
+  \item \textbf{Raw unprocessed EEG sensitivity check (zero $19$-ch ASR/ICA):} Across all $88$ raw recordings (\texttt{sub-XXX/eeg/}, minimal single-channel $50\,\mathrm{Hz}$ notch $+$ $1\text{--}42\,\mathrm{Hz}$ bandpass $+$ $6\times\mathrm{MAD}$ epochs), \texttt{Hospital\_PSD} ($0.8200$ $5$-fold), \texttt{TimeArrow\_J} ($0.8045$), \texttt{PSD + Cov + J} ($0.8398$ $5$-fold / $\mathbf{0.8534}$ LOO), and compact Peierls/$\Omega_{10}$ blocks ($0.7260\text{--}0.7404$) remain intact. Crucially, \texttt{imCoh} ($0.6619 \to 0.7344$) and \texttt{wPLI} ($0.6096 \to 0.7075$) recover substantially on raw EEG, confirming that $19$-ch ASR/ICA alters frequency-domain phase connectivity; moreover, on raw $19$-ch EEG, \texttt{PSD + wPLI} ($\mathbf{0.8399}$ $5$-fold / $0.8352$ LOO) and \texttt{PSD + imCoh} ($0.8332$ / $0.7989$) outperform \texttt{PSD + TimeArrow\_J} ($0.8160$ / $0.8151$, slightly below \texttt{Hospital\_PSD} $0.8200$ / $0.8218$), while \texttt{PSD + Cov + J} ties \texttt{PSD + wPLI} in $5$-fold CV ($0.8398$) and leads raw LOO ($0.8534$, paired bootstrap vs.\ raw \texttt{Hospital\_PSD} LOO $0.8218$: $\Delta = +3.16\,\mathrm{pp}$, $p = 0.454$, n.s.).
+  \item \textbf{Why scalp EEG self-arrow exceeds intracranial ECoG:} On $19$-ch scalp EEG ($2.0\,\mathrm{s}$ epochs, chronological $50/50$ split), within-subject forward-vs.-reversed arrow-of-time reaches $0.9578$ ($8\text{--}128\,\mathrm{ms}$, median $0.9883$) and $0.9522$ ($12\text{--}40\,\mathrm{ms}$, median $0.9816$), exceeding intracranial ECoG ($0.895$ across $4.0\,\mathrm{s}$ chunks). This reflects lower signal dimensionality ($19$ vs.\ $72\text{--}143$ contacts, lowering diagonal-LDA variance on $30\text{--}292$ training windows) combined with stationary resting alpha/theta traveling waves versus non-stationary speech-evoked high-gamma envelopes.
+  \item \textbf{Regularization sensitivity:} Re-running key blocks at $C = 0.5$ leaves all rankings unchanged (\texttt{Hospital\_PSD}: $0.8014$, \texttt{TimeArrow\_J}: $0.8048$, \texttt{Spherical\_5sc}: $0.7072$, \texttt{Omega10}: $0.7188$, AD/FTD $0.5520$).
+\end{enumerate}
+
+\subsection{Candid AD vs.\ FTD Audit (\texorpdfstring{$N = 59$}{N=59}): Firth Controls and Why Earlier Signals Attenuated}\label{subsec:ad-ftd}
+
+A central finding of our leak-free audit is \textbf{complete statistical sobriety on AD vs.\ FTD ($N = 59$: $36$~AD, $23$~FTD)}:
+\begin{itemize}
+  \item \textbf{No feature achieves multiplicity-adjusted AD-vs.-FTD significance:} Under unified $2.0\,\mathrm{s}$ $6\times\mathrm{MAD}$ epochs, \emph{every} univariate feature in Table~\ref{tab:univariate} has BH-FDR $q_{\mathrm{AF}} \ge 0.21$. Standard zero-training $\log(\theta/\alpha)$ PSD sits at $0.6304$ ($p_{\mathrm{MW}} = 0.095$), anterior-to-posterior $\log(\theta/\alpha)$ sits at $0.3514$ ($0.6486$ reversed, $p_{\mathrm{MW}} = 0.056$), and quarter-cycle \texttt{qc\_om\_lag\_fs\_im\_rms} ($12/40\,\mathrm{ms}$) drops to $0.5628$ ($95\%$ CI $[0.413, 0.713]$, $p_{\mathrm{MW}} = 0.426$; paired vs.\ $\log(\theta/\alpha)$ $\Delta = -6.8\,\mathrm{pp}$, $p = 0.504$).
+  \item \textbf{Tracing the attenuation of $32/128\,\mathrm{ms}$ $\OmegaRMS^{\mathrm{Im}}$:} Even at original $32/128\,\mathrm{ms}$ lags, switching from continuous unrejected $120\,\mathrm{s}$ segments to $6\times\mathrm{MAD}$ artifact-rejected $2.0\,\mathrm{s}$ epochs reduces Frobenius-normalized \texttt{orig\_om\_lag\_fs\_im\_rms} ($S/\|S\|_F$) from $0.6763$ ($p = 0.0229$) to $0.6147$ ($95\%$ CI $[0.465, 0.762]$, $p_{\mathrm{MW}} = 0.143$; raw EEG $0.5616$), indistinguishable from $\log(\theta/\alpha)$ PSD (paired $\Delta = -1.6\,\mathrm{pp}$, $p = 0.838$); its degree-normalized counterpart ($\widetilde{S}$) scores $0.6220$ ($p_{\mathrm{MW}} = 0.119$). Across all $10$ degree-normalized fast/slow lag pairs tested, only pairs containing the $128\,\mathrm{ms}$ theta-slowing resonator exceed $0.60$ ($24/128$: $0.634$, $32/128$: $0.622$), whereas all quarter-cycle pairs ($12/24, 12/40, 16/40$) sit at $0.459\text{--}0.563$ ($p \ge 0.43$).
+  \item \textbf{Exact Firth-penalized covariate controls and MMSE-matched subset ($N=37$):} Replacing low-EPV unpenalized MLEs with exact Firth-penalized logistic regression \cite{Firth1993,HeinzeSchemper2002} adjusting for standardized MMSE, age, and sex confirms attenuation: \texttt{qc\_om\_lag\_fs\_im\_rms} gives $\mathrm{OR} = 1.45$, $\mathrm{PLRT}\ p = 0.263$ ($p = 0.221$ adding IAF; $p = 0.341$ adding IAF $+$ PSD); \texttt{orig\_om\_lag\_fs\_im\_rms} gives $\mathrm{OR} = 1.90$, $\mathrm{PLRT}\ p = 0.066$ ($p = 0.138$ adding IAF; $p = 0.215$ adding IAF $+$ PSD); \texttt{qc\_om\_lag\_fs\_re\_rms} gives $\mathrm{OR} = 2.19$, $\mathrm{PLRT}\ p = 0.054$ ($p = 0.099$ adding IAF). In the exact MMSE-matched subset ($18 \le \mathrm{MMSE} \le 23$, $N=37$: $23$~AD [age $68.0\pm 8.2$, $16$F/$7$M, mean MMSE $20.43$] vs.\ $14$~FTD [age $64.4\pm 5.9$, $8$F/$6$M, mean MMSE $20.43$]), \texttt{qc\_om\_lag\_fs\_im\_rms} scores $0.5963$ ($p_{\mathrm{MW}} = 0.344$) vs.\ $\log(\theta/\alpha)$ $0.6429$ ($p = 0.156$) and \texttt{qc\_om\_lag\_fs\_re\_rms} $0.6832$ ($p = 0.067$).
+  \item \textbf{Multivariate AD vs.\ FTD CV (Table~\ref{tab:loo}):} Every trained multivariate model on \texttt{derivatives/} sits near chance ($100\times 5$-fold CV: \texttt{Hospital\_PSD} $0.5219$, \texttt{TimeArrow\_J} $0.5333$, \texttt{imCoh} $0.3029$, \texttt{wPLI} $0.3834$, $\Omega_{10}$ $0.5370$; note that LOO AUROCs fall sharply below $0.50$ under null signal with $36/23$ class imbalance because holding out an AD subject lowers the AD training prior). On raw unprocessed EEG, clean $\Omega_{10}$ reaches $0.6347$ ($95\%$ repeat-split range $[0.521, 0.707]$; LOO $0.6473$, subject-bootstrap $95\%$ CI $[0.498, 0.792]$, overlapping chance $0.50$) vs.\ raw PSD $0.4969$. Notably, strictly chiral \texttt{Omega\_Im\_Only\_6sc} scores only $0.4516$ on raw AD/FTD, showing that this exploratory raw $\Omega_{10}$ increment is driven by cross-band $\operatorname{Re}\Omegapp$ (which is nonzero even at $\beta = 0$ due to static scaffold mismatch) rather than pure time-arrow circulation, and requires external replication before any clinical claim.
+\end{itemize}
+
+\begin{table}[tbp]
+\centering
+\caption{Unified leak-free multivariate CV benchmarks on $19$-channel scalp EEG (\texttt{ds004504}, $N=88$; identical $2.0\,\mathrm{s}$ $6\times\mathrm{MAD}$ epochs, fold-local SVD-$24$ if $p > 24$, $L_2$ $C = 0.25$). Primary quarter-cycle (QC) results show $100\times$ repeated $5$-fold CV mean (LOO in parentheses) for \texttt{derivatives/} (post-CAR), \textbf{raw unprocessed EEG} (zero $19$-ch ASR/ICA), and \textbf{Proposition~\ref{prop:precar} pre-CAR (\texttt{derivatives/}; raw $19$-ch pre-CAR is reported in Section~\ref{subsec:gain-drift})}; original-lag ($128/64/32\,\mathrm{ms}$) \texttt{derivatives/} is shown at right for direct lag-confound comparison. Clean $\Omega_{10}$ omits the $4$ identically-zero trace averages (Theorem~\ref{thm:omega}(4)). Bold marks column maxima separately for $5$-fold CV and LOO.}
+\label{tab:loo}
+\scriptsize
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}lr|rrr|rr|r|r@{}}
+\toprule
+Feature Block & $p$ & \multicolumn{3}{c|}{\texttt{derivatives/} QC ($40/24/12\,\mathrm{ms}$)} & \multicolumn{2}{c|}{Raw EEG QC} & Pre-CAR & Orig.\ Lag \\
+(19-ch Hospital) & & AD/HC & Dem/HC & AD/FTD & AD/HC & AD/FTD & (\texttt{deriv.}) & AD/HC \\
+\midrule
+\texttt{Hospital\_PSD\_19ch} & $108$ & $.8099$ ($.7979$) & $.7976$ ($.7861$) & $.5219$ ($\mathbf{.5314}$) & $.8200$ ($.8218$) & $.4969$ & $.8139$ & $.8099$ \\
+\texttt{ZeroLag\_Cov\_19ch} & $171$ & $.7465$ ($.7155$) & $.7813$ ($.7855$) & $.4856$ ($.4444$) & $.7898$ ($.7969$) & $.4995$ & $.7478$ & $.7465$ \\
+\texttt{Complexity} (Ent+Hjorth) & $60$ & $.7961$ ($.7816$) & $.7560$ ($.7440$) & $.4953$ ($.4807$) & $.8088$ ($.8075$) & $.4646$ & $.8006$ & $.7961$ \\
+\texttt{Baseline\_imCoh\_19ch} & $684$ & $.6619$ ($.6552$) & $.7101$ ($.7037$) & $.3029$ ($.2041$) & $.7344$ ($.7079$) & $.4147$ & --- & --- \\
+\texttt{Baseline\_wPLI\_19ch} & $684$ & $.6096$ ($.5738$) & $.6513$ ($.6172$) & $.3834$ ($.2911$) & $.7075$ ($.6446$) & $.4264$ & --- & --- \\
+\texttt{Baseline\_PSI\_19ch} & $684$ & $.6046$ ($.5891$) & $.5592$ ($.5202$) & $.4589$ ($.4046$) & $.5717$ ($.5297$) & $.5249$ & --- & --- \\
+\midrule
+\texttt{TimeArrow\_J\_19ch} & $1037$ & $.8111$ ($.8305$) & $.7986$ ($.8404$) & $.5333$ ($.4964$) & $.8045$ ($.8132$) & $.5094$ & $.8140$ & $.8502$ \\
+\texttt{PSD + TimeArrow\_J} & $1145$ & $.8521$ ($.8688$) & $.8413$ ($.8609^*$) & $.5274$ ($.5048$) & $.8160$ ($.8151$) & $.5204$ & $\mathbf{.8594}$ & $.8701$ \\
+\texttt{PSD + Cov + TimeArrow\_J} & $1316$ & $.8392$ ($.8439$) & $.8266$ ($.8305$) & $.5235$ ($.4891$) & $.8398$ ($\mathbf{.8534}$) & $.4998$ & $.8455$ & $\mathbf{.8832}$ \\
+\texttt{PSD + wPLI} & $792$ & $.7749$ ($.7672$) & $.7869$ ($.8083$) & $.3872$ ($.3370$) & $\mathbf{.8399}$ ($.8352$) & $.4543$ & --- & --- \\
+\texttt{PSD + imCoh} & $792$ & $.7830$ ($.7663$) & $.8208$ ($.8521$) & $.3393$ ($.3056$) & $.8332$ ($.7989$) & $.4404$ & --- & --- \\
+\midrule
+\texttt{Static\_Polar\_4sc} & $4$ & $.6937$ ($.6695$) & $.7066$ ($.6949$) & $.5301$ ($.4710$) & $.7617$ ($.7423$) & $.3977$ & $.6838$ & $.6937$ \\
+\texttt{Peierls\_2sc\_posthoc}$^\dagger$ & $2$ & $.7556$ ($.7366$) & $.7473$ ($.7306$) & $.3620$ ($.1232$) & $.7774$ ($.7605$) & $.3434$ & $.7568$ & $.8037$ \\
+\texttt{Spherical\_Peierls\_5sc} & $5$ & $.7086$ ($.6868$) & $.7106$ ($.6978$) & $.4217$ ($.3430$) & $.7260$ ($.7136$) & $.3763$ & $.7034$ & $.7959$ \\
+\texttt{Abelian\_3band\_U1\_3sc} & $3$ & $.6265$ ($.5987$) & $.6371$ ($.6072$) & $.3851$ ($.2705$) & $.6248$ ($.5939$) & $.3796$ & $.6317$ & $.7999$ \\
+\texttt{NonAbelian\_SU2\_U2\_7sc} & $7$ & $.7407$ ($.7270$) & $.7243$ ($.7124$) & $.4212$ ($.3406$) & $.7275$ ($.7069$) & $.4040$ & $.7281$ & $.7729$ \\
+\texttt{Abelian + NonAbelian\_10sc} & $10$ & $.7006$ ($.6801$) & $.6897$ ($.6821$) & $.4039$ ($.3345$) & $.6992$ ($.6916$) & $.4022$ & $.6906$ & $.8344$ \\
+\texttt{Omega\_Im\_Only\_6sc} & $6$ & $.6415$ ($.6207$) & $.6293$ ($.6108$) & $.4027$ ($.2947$) & $.6729$ ($.6446$) & $.4516$ & $.6269$ & $.7617$ \\
+\texttt{Omega\_Clean\_10sc} ($\Omega_{10}$) & $10$ & $.7090$ ($.7174$) & $.6744$ ($.6639$) & $\mathbf{.5370}$ ($.5157$) & $.7404$ ($.7366$) & $\mathbf{.6347}$ & $.6974$ & $.7699$ \\
+\texttt{PSD + Omega\_Clean\_10sc} & $118$ & $.8205$ ($.8075$) & $.7984$ ($.7989$) & $.5176$ ($.5229$) & $.8101$ ($.8103$) & $.5267$ & $.8260$ & $.8173$ \\
+\texttt{PSD + J + Omega\_Clean\_10sc} & $1155$ & $\mathbf{.8541}$ ($\mathbf{.8745}$) & $\mathbf{.8420}$ ($\mathbf{.8621}$) & $.5177$ ($.4940$) & $.8114$ ($.8103$) & $.5142$ & $.8590$ & $.8714$ \\
+\bottomrule
+\multicolumn{9}{@{}l@{}}{\scriptsize $^*$Nominal uncorrected paired bootstrap vs.\ \texttt{Hospital\_PSD} LOO: $\Delta = +7.48\,\mathrm{pp}$, $p = 0.037$. Repeat-split ranges in Figure~\ref{fig:cv-iaf}A.}\\
+\multicolumn{9}{@{}l@{}}{\scriptsize $^\dagger$Post-hoc $2$-scalar ablation ($\phi_{\mathrm{AB},\theta},(b_2/b_1)_\alpha$); not pre-specified. \texttt{Orig.\ Lag}: $p=1{,}727$ for $J$; Frobenius $S/\|S\|_F$ for $\Omega$.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_unified_cv_roc_and_iaf_control.pdf}
+  \caption{Unified $100\times$ $5$-fold CV benchmarks, IAF spectral-slowing control, and Proposition~\ref{prop:precar} impedance-immunity verification on \texttt{ds004504} ($N=88$). \textbf{A.}~Head-to-head AD vs.\ HC CV AUROCs (with $95\%$ repeat-split ranges) comparing quarter-cycle $J$, compact Peierls/$U(2)$/$\Omega_{10}$ summaries, PSD, complexity, and \texttt{imCoh}/\texttt{wPLI}/\texttt{PSI} on \emph{both} \texttt{derivatives/} and raw unprocessed EEG. \textbf{B.}~Unadjusted vs.\ fold-local IAF-residualized AD/HC AUROC (oriented $\ge 0.5$ solely for visual magnitude comparison; exact directional AUROCs in Table~\ref{tab:univariate}): static alpha geometry ($(b_2/b_1)_\alpha$, $\theta_{0,\alpha}$) survives IAF control ($p < 0.002$), whereas quarter-cycle $\phi_{\mathrm{AB},\theta}$ and $\OmegaRMS^{\mathrm{Im}}$ attenuate. \textbf{C.}~Clean vs.\ $25\times$ gain-drifted correlation $r$ on \texttt{Muse-4}: standardizing before CAR (Proposition~\ref{prop:precar}) achieves exact $r = 1.000$ across all metrics.}
+  \label{fig:cv-iaf}
+\end{figure}
+
+% =============================================================================
+\section{Wearable Four-Channel Raw-EEG Audit, Impedance Drift, and Sleep Deprivation}\label{sec:wearable}
+% =============================================================================
+
+\subsection{True Zero-Leakage Raw \texorpdfstring{\texttt{Muse-4}}{Muse-4} vs.\ ASR+ICA \texorpdfstring{\texttt{derivatives/}}{derivatives/} Proxy}\label{subsec:muse4}
+
+Because \texttt{ds004504/derivatives/} underwent $19$-channel ASR and $19$-channel ICA prior to channel selection, slicing \texttt{F7, F8, T7, T8} from \texttt{derivatives/} does \emph{not} provide zero leakage from unused hospital electrodes. We therefore audited the $4$-channel \texttt{Muse-4} proxy on \emph{both} \texttt{derivatives/} (local $4$-ch CAR after $19$-ch ASR/ICA) and \textbf{raw unprocessed \texttt{sub-XXX/eeg/}} (true zero leakage from the other $15$ electrodes: channel-wise $50\,\mathrm{Hz}$ notch $+$ $1\text{--}42\,\mathrm{Hz}$ bandpass $+$ local $4$-ch CAR only), including the previously omitted \texttt{Muse4\_PSD + J} ablation and clean $\Omega_{10}$ (Table~\ref{tab:wearable}).
+
+\begin{enumerate}
+  \item \textbf{Impact of $19$-ch ASR+ICA leakage on wearable PSD vs.\ directed currents:} On \texttt{derivatives/}, \texttt{Muse4\_PSD} attains an elevated $0.9231$ AD/HC $5$-fold CV (LOO $0.9195$), which drops by $-7.2\,\mathrm{pp}$ to $\mathbf{0.8514}$ ($0.8534$ LOO) on true zero-leakage raw \texttt{Muse-4}---directly proving that $19$-ch ASR+ICA cleaning inflated frontotemporal wearable PSD accuracy. Conversely, quarter-cycle \texttt{Muse4\_2Port\_J} ($0.7414 \to \mathbf{0.8089}$ raw) and \texttt{Muse4\_Spherical\_5sc} ($0.6813 \to \mathbf{0.7421}$ raw) actually \emph{improve} on raw unprocessed $4$-ch EEG, and fusing raw \texttt{Muse4\_PSD + J} lifts raw AD/HC from $0.8514 \to \mathbf{0.8738}$ ($0.8841$ LOO; \texttt{PSD + J + Spherical} $0.8748$ / $0.8908$ LOO).
+  \item \textbf{Occipital sign reversal verified on both \texttt{derivatives/} and raw EEG:} Without occipital electrodes (\texttt{O1/O2}), static alpha $\theta_{0,\alpha}$ flips polarity to positive ($d = +0.661$ \texttt{derivatives/}, $+0.820$ raw); adding a single occipital contact (\texttt{Tri3}: \texttt{F7, T7, O2}) restores the negative AD-vs.-HC sign ($d = -0.815$ \texttt{derivatives/}, $-0.878$ raw; $\log(\theta/\alpha)$ AD/HC $= 0.8582$ / $0.8602$).
+  \item \textbf{Clean AD vs.\ FTD on $4$-channel proxy:} After eliminating the four zero-sum trace averages (Remark~\ref{rem:omega-phys}) and unifying the CV harness, all wearable AD-vs.-FTD models sit near $0.51\text{--}0.60$ on both \texttt{derivatives/} and raw EEG (\texttt{Muse4\_PSD} $0.6033$ / $0.5808$; \texttt{Muse4\_PSD + J} $0.5856$ / $0.5804$; \texttt{Muse4\_Omega10} $0.5677$ / $0.5945$; \texttt{Muse4\_PSD + Omega10} $0.6018$ / $0.6040$), with zero evidence of a reliable $4$-channel AD/FTD lift.
+\end{enumerate}
+
+\begin{table}[tbp]
+\centering
+\caption{Wearable $4$-channel \texttt{Muse-4} proxy (\texttt{F7, F8, T7, T8}, local $4$-ch CAR) audit on \texttt{ds004504} ($N=88$, quarter-cycle lags, unified $100\times$ $5$-fold CV and LOO, $C=0.25$) comparing \texttt{derivatives/} (post-19-ch ASR+ICA) against \textbf{true zero-leakage raw EEG} (\texttt{sub-XXX/eeg/}, zero $19$-ch ASR/ICA) and \textbf{Proposition~\ref{prop:precar} pre-CAR} on both \texttt{derivatives/} and raw EEG (\texttt{Dem/HC} and \texttt{Pre-CAR} columns report $5$-fold CV). Bold marks column maxima separately for $5$-fold CV and LOO.}
+\label{tab:wearable}
+\scriptsize
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lr|rrr|rrr|rr|r@{}}
+\toprule
+Feature Block & $p$ & \multicolumn{3}{c|}{\texttt{derivatives/} Proxy (ASR+ICA)} & \multicolumn{3}{c|}{Raw EEG (Zero 19-ch Leakage)} & \multicolumn{2}{c|}{Pre-CAR (\texttt{deriv.})} & Pre-CAR \\
+(\texttt{Muse-4} Local CAR) & & AD/HC & Dem/HC & AD/FTD & AD/HC & Dem/HC & AD/FTD & AD/HC & AD/FTD & Raw AC \\
+\midrule
+\texttt{Muse4\_PSD} & $33$ & $\mathbf{.9231}$ ($.9195$) & $\mathbf{.8417}$ & $\mathbf{.6033}$ ($.5857$) & $.8514$ ($.8534$) & $\mathbf{.8414}$ & $.5808$ ($.5640$) & $\mathbf{.9386}$ & $.6169$ & $.8557$ \\
+\texttt{Muse4\_2Port\_J} (QC) & $47$ & $.7414$ ($.7529$) & $.7254$ & $.5975$ ($\mathbf{.6099}$) & $.8089$ ($.8190$) & $.7583$ & $.5078$ ($.4843$) & $.7346$ & $.6007$ & $.7546$ \\
+\texttt{Muse4\_Spherical\_5sc} & $5$ & $.6813$ ($.6600$) & $.6266$ & $.5292$ ($.4771$) & $.7421$ ($.7289$) & $.7053$ & $.4860$ ($.4384$) & $.6817$ & $.5579$ & $.7560$ \\
+\texttt{Muse4\_NonAbelian\_7sc} & $7$ & $.6484$ ($.6226$) & $.6661$ & $.4971$ ($.4565$) & $.6621$ ($.6446$) & $.6816$ & $.3846$ ($.3285$) & $.6487$ & $.5248$ & $.6643$ \\
+\texttt{Muse4\_Omega\_Clean\_10sc} & $10$ & $.6853$ ($.6925$) & $.6962$ & $.5677$ ($.5507$) & $.5926$ ($.5814$) & $.6320$ & $.5945$ ($.5713$) & $.6582$ & $.5771$ & $.6464$ \\
+\texttt{Muse4\_PSD + J} & $80$ & $.9118$ ($\mathbf{.9301}$) & $.8407$ & $.5856$ ($.5531$) & $.8738$ ($.8841$) & $.8355$ & $.5804$ ($.5833$) & $.9297$ & $.5884$ & $.8459$ \\
+\texttt{Muse4\_PSD + Spherical} & $38$ & $.9184$ ($.9148$) & $.8318$ & $.5617$ ($.5362$) & $.8583$ ($.8602$) & $.8239$ & $.5209$ ($.5048$) & $.9342$ & $.5859$ & $\mathbf{.8608}$ \\
+\texttt{Muse4\_PSD + Omega10} & $43$ & $.9044$ ($.9090$) & $.8366$ & $.6018$ ($.5930$) & $.8378$ ($.8362$) & $.8293$ & $\mathbf{.6040}$ ($\mathbf{.5930}$) & $.9166$ & $\mathbf{.6250}$ & $.8481$ \\
+\texttt{Muse4\_PSD + J + Sph} & $85$ & $.9105$ ($.9291$) & $.8288$ & $.5979$ ($.5966$) & $\mathbf{.8748}$ ($\mathbf{.8908}$) & $.8271$ & $.5461$ ($.5242$) & $.9272$ & $.5942$ & $.8536$ \\
+\texttt{Muse4\_PSD + J + Om10} & $90$ & $.8988$ ($.9167$) & $.8130$ & $.6029$ ($.5857$) & $.8577$ ($.8649$) & $.8196$ & $.5702$ ($.5556$) & $.9102$ & $.6044$ & $.8449$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Contact-Impedance Gain-Drift Verification of Proposition~\ref{prop:precar}}\label{subsec:gain-drift}
+
+Applying random static per-sensor multiplicative gains $g_u \sim \operatorname{LogUniform}(0.2, 5.0)$ ($25\times$ range) across all $88$ \texttt{derivatives/} \texttt{Muse-4} recordings confirms Proposition~\ref{prop:precar} to machine precision (Figure~\ref{fig:cv-iaf}C): when CAR precedes standardization, clean-vs.-drifted Pearson correlations collapse to $r = 0.332$ (\texttt{qc\_theta\_phi}), $r = -0.068$ (\texttt{qc\_alpha\_th0}), $r = 0.108$ (\texttt{qc\_om\_lag\_fs\_im\_rms}), and $r = 0.740$ (univariate unnormalized $\log(\theta/\alpha)$, dropping AD/HC $0.823 \to 0.701$). Moving channel standardization strictly \emph{before} CAR restores exact $\mathbf{r = 1.000000}$ ($\max|\Delta| \le 9.9\times 10^{-12}$) on every feature while preserving or improving clean accuracy on \texttt{derivatives/} ($19$-ch \texttt{PSD + J}: $0.8594$ $5$-fold / $0.8793$ LOO, Table~\ref{tab:loo}; $4$-ch \texttt{Muse4\_PSD}: $0.9386$ $5$-fold, Table~\ref{tab:wearable}). Testing Proposition~\ref{prop:precar} directly on \textbf{raw unprocessed EEG} (where additive sensor noise is unremoved) confirms the expected practical tradeoff: \texttt{Muse4\_PSD} ($0.8557$), \texttt{Muse4\_Spherical\_5sc} ($0.7560$), \texttt{Muse4\_Omega\_Clean\_10sc} ($0.6464$), and \texttt{Muse4\_PSD + Spherical} ($\mathbf{0.8608}$, LOO $0.8621$) improve slightly under raw pre-CAR, whereas broadband \texttt{Muse4\_2Port\_J} ($0.8089 \to 0.7546$) and raw $19$-ch \texttt{TimeArrow\_J} ($0.8045 \to 0.7750$; \texttt{Hospital\_PSD} $0.8211$, \texttt{PSD + Cov + J} $0.8317$ / LOO $0.8429$) dip moderately due to additive-noise mixing across channels.
+
+\subsection{Paired Sleep-Deprivation Audit (\texorpdfstring{\texttt{ds004902}}{ds004902}, \texorpdfstring{$N = 38$}{N=38}) Under Strict Local CAR}\label{subsec:sleep}
+
+On paired Normal Sleep vs.\ Total Sleep Deprivation in healthy young adults ($N=38$, $76$ recordings; holding out both sessions of each test subject simultaneously in LOPO and $100\times$ $5$-fold subject-grouped CV; Figure~\ref{fig:ecog-sleep}B):
+\begin{itemize}
+  \item $19$-channel unsupervised currents show no significant shift (Wilcoxon $p = 0.51\text{--}0.91$), and $19$-channel LOPO sits near chance (\texttt{PSD}: $0.5845$ [subject-bootstrap $95\%$ CI $0.453, 0.712$], $5$-fold $0.5663$; \texttt{J\_QC}: $0.5194$, $5$-fold $0.5328$, reflecting $p=1{,}037$ dimensionality at $N=38$; \texttt{Sph\_QC}: $0.4446$).
+  \item Under strict \emph{local $4$-channel-only CAR} (sliced prior to any $19$-ch CAR), \texttt{Muse4\_LocalCAR\_PSD} sits at chance ($0.5152$ LOPO, $0.5101$ $5$-fold) and \texttt{Muse4\_LocalCAR\_Sph} anti-learns ($0.4238$ orig, $0.1496$ QC under $37/38$ LOPO training-fold overlap; $5$-fold $0.330\text{--}0.437$). By contrast, compact $6$-pair \texttt{Muse4\_LocalCAR\_J} ($p=47$) separates SD from NS without global-CAR leakage: defining paired accuracy as within-subject $\hat{p}_{\mathrm{SD},i} > \hat{p}_{\mathrm{NS},i}$, quarter-cycle \texttt{Muse4\_LocalCAR\_J\_QC} attains $\mathbf{0.6967}$ LOPO (subject-bootstrap $95\%$ CI $[0.575, 0.817]$, $28/38 = 73.7\%$ paired accuracy, exact two-sided binomial $p = 0.0051$, uncorrected across evaluated sleep models; $5$-fold grouped CV $0.6802$, $95\%$ repeat-split range $[0.617, 0.727]$), and multi-lag \texttt{Muse4\_LocalCAR\_J\_Orig} reaches $\mathbf{0.7105}$ LOPO ($[0.588, 0.823]$, $31/38 = 81.6\%$ paired accuracy, $p = 1.16\times 10^{-4}$, uncorrected; $5$-fold $0.7023$, repeat-split range $[0.649, 0.755]$). \emph{Critical artifact caveat:} because \texttt{F7} and \texttt{F8} sit immediately adjacent to the outer canthi and slow rolling eye movements (SEMs) are a hallmark of eyes-closed sleep deprivation, local $4$-ch frontotemporal lag currents without EOG/ICA rejection may partly reflect ocular-dipole drift rather than pure cortical irreversibility; furthermore, young-adult sleep deprivation ($20.4$ yr) does not directly control for geriatric eyes-closed microsleep in dementia.
+\end{itemize}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_ecog_and_wearable_boundary.pdf}
+  \caption{Intracranial ECoG rigor audit and clinical/sleep boundaries. \textbf{A.}~Human ECoG (\texttt{ds005574}, $404$ contacts): $2$-port $J$ ($0.895$; $32\,\mathrm{s}$ $1$-sided block-perm $p=0.00025$ in $4/4$) and signed single-port $\operatorname{Im}\Omegapp$ ($0.609$; $p \le 0.0152$ in $3/4$) break chirality censorship on cortex, while $0.625\,\mathrm{s}$ pause-only AoT sits at chance ($0.450$). \textbf{B.}~AD vs.\ FTD ($N=59$) subject-bootstrap $95\%$ CIs confirming overlap with chance across unified spectral and commutator metrics (including raw $\Omega_{10}$ LOO $0.647$, CI $[0.498, 0.792]$), alongside paired sleep deprivation (\texttt{ds004902}, $N=38$) showing strict local $4$-ch \texttt{Muse4\_LocalCAR\_J} sensitivity ($0.697\text{--}0.711$ LOPO, subject to EOG/SEM caveats) vs.\ null PSD ($0.515$).}
+  \label{fig:ecog-sleep}
+\end{figure}
+
+% =============================================================================
+\section{Clinical Limitations, Scope, and Conclusions}\label{sec:discussion}
+% =============================================================================
+
+\subsection{Clinical Limitations, Confounders, and Prospective Requirements}\label{subsec:limitations}
+
+This study is a retrospective methodological and formal-verification investigation on publicly archived cohorts, not a validated clinical diagnostic test. Four limitations govern interpretation:
+\begin{enumerate}
+  \item \textbf{Single-center cohort, clinical diagnosis, and unmeasured confounders:} \texttt{ds004504} derives from one hospital without amyloid/tau PET, CSF, MRI, or autopsy confirmation ($15\text{--}25\%$ clinical AD/FTD misdiagnosis rate), lacks FTD clinical subtype stratification (bvFTD vs.\ PPA), exhibits an AD-vs.-HC sex imbalance ($66.7\%$ vs.\ $37.9\%$ female, Fisher $p = 0.026$, adjusted via multivariable Firth PLRT for primary univariate markers in Section~\ref{subsec:lag-audit} but unadjusted in multivariate CV tables) alongside an AD-vs.-FTD MMSE severity gap ($17.8$ vs.\ $22.2$), lacks CNS medication records (cholinesterase inhibitors/memantine in AD vs.\ SSRIs/antipsychotics in FTD directly modulate $\theta/\alpha/\beta$ dynamics), and lacks eyes-closed vigilance/microsleep scoring (drowsiness mimics theta elevation and occipital alpha drop).
+  \item \textbf{Spectral-slowing sensitivity and AD/FTD ceiling:} Our $\sin(2\pi f\tau)$ audit demonstrates that half/three-quarter-cycle lag currents strongly couple to IAF slowing. At clean quarter-cycle lags, no tested rsEEG feature (PSD, \texttt{imCoh}, \texttt{wPLI}, \texttt{PSI}, Peierls, or $\Omega_{10}$) achieves multiplicity-adjusted AD-vs.-FTD separation on $N=59$; prospective multi-center cohorts with larger sample sizes and multimodal biomarkers are required for differential dementia triage.
+  \item \textbf{Wet hospital proxy vs.\ dry wearable hardware and ocular artifacts:} Even on raw unprocessed \texttt{sub-XXX/eeg/}, wet $10\text{--}20$ \texttt{F7, F8, T7, T8} sensors do not model dry consumer \texttt{AF7, AF8, TP9, TP10} contact noise, additive mains interference (which Proposition~\ref{prop:precar} does not cancel), motion artifacts, or \texttt{Fpz} referencing; similarly, unrejected \texttt{F7/F8} slow rolling eye movements represent a key confound in \texttt{ds004902}.
+  \item \textbf{Formal vs.\ physical invariance boundary:} Lean~4 certifies exact algebraic identities over \texttt{CommRing}/\allowbreak\texttt{CInt} (Table~\ref{tab:lean-audit}), which do not imply exact physical re-referencing invariance of z-scored EEG (Remark~\ref{rem:reref-break}) or lag-dependent multi-operator reference cancellation (Remark~\ref{rem:omega-phys}).
+\end{enumerate}
+
+\subsection{Conclusions}\label{subsec:conclusions}
+
+We established a machine-checked Lean~4.36.0 operator foundation ($16$ theorems, zero custom axioms) for pure-phase Peierls curl, non-Abelian $SU(2)/U(2)$ block-Peierls spin, and two-operator single-port commutators $\Omegapp$, including exact transposition $\sigma_y$-flip (\texttt{u2\_transpose\_flips\_pauliY}), non-Abelian time-reversal non-invariance, and exact zero-sum trace conservation ($\Tr(\Omega) = 0$). Empirically, three concrete lessons emerge: (i)~narrowband time-lag currents obey $J_{uv}(\tau) = \sin(2\pi f\tau)\sin(\Delta\phi)$, so quarter-cycle lags ($40/24/12\,\mathrm{ms}$) and IAF controls are mandatory to avoid spectral-slowing artifacts; (ii)~on human intracranial ECoG (\texttt{ds005574}), two-port $J$ ($0.895$, $32\,\mathrm{s}$ $1$-sided block-perm $p=0.00025$ in $4/4$) and signed single-port $\operatorname{Im}\Omegapp$ ($0.609$, $p\le 0.0152$ in $3/4$) break chirality censorship on live cortex; and (iii)~on clinical scalp EEG (\texttt{ds004504}, unified $2.0\,\mathrm{s}$ $6\times\mathrm{MAD}$ CV across both \texttt{derivatives/} and raw unprocessed recordings), broadband multi-lag $J$ ($12/24/40\,\mathrm{ms}$) and compact $5\text{--}10$ scalar Peierls/$U(2)$/$\Omega_{10}$ summaries outperform \texttt{imCoh}, \texttt{wPLI}, and \texttt{PSI} on \texttt{derivatives/} AD vs.\ HC (\texttt{PSD + J} $0.8521$, LOO $0.8688$, paired $p=0.147$ n.s.; pre-CAR $0.8594$), while raw unprocessed EEG restores \texttt{PSD + wPLI} parity ($0.8399$ vs.\ \texttt{PSD + Cov + J} $0.8398$/$0.8534$ LOO; \texttt{PSD + J} $0.8160$ vs.\ \texttt{PSD} $0.8200$), shows static zero-lag alpha clustering driving IAF-independent separation, exposes an honest AD-vs.-FTD ceiling on $N=59$, and bounds wearable $4$-channel deployment.
+
+\section*{Statements, Code, and Data Availability}
+\noindent\textbf{Code \& Formal Proof Availability:} This preprint deposit bundles \texttt{SinglePortChiralityCensorship.lean}, \texttt{lakefile.lean}, \texttt{lean-toolchain}, \texttt{verify\_paper.py} (standalone algebraic, counterexample, transfer-function, and Proposition~\ref{prop:precar} unit verification), and \texttt{README.md}. Dataset-specific OpenNeuro evaluation scripts reproducing Tables~\ref{tab:ecog}--\ref{tab:wearable} and Figures~\ref{fig:pipeline-lag}--\ref{fig:ecog-sleep} are maintained separately and available from the author upon request.\\
+\textbf{Data Availability:} All neurophysiological recordings are publicly archived on OpenNeuro under CC0/open licenses: \texttt{ds005574} \cite{Zada2025}, \texttt{ds004504} (both \texttt{derivatives/} and raw \texttt{sub-XXX/eeg/}) \cite{Miltiadous2023Data}, and \texttt{ds004902} \cite{Xiang2025}.\\
+\textbf{Ethics / IRB, Funding, and Competing Interests:} This work performs secondary retrospective analysis exclusively on de-identified public OpenNeuro datasets whose original ethical approvals were obtained by the respective data custodians; no new human data were collected. No external funding was received, and the author declares no competing financial or non-financial interests.
+
+\appendix
+\section{Signal-Processing Specifications, Feature Blocks, and \texorpdfstring{$\Omega_{10}$}{Omega\_10} Screening}\label{app:features}
+
+\noindent\textbf{Exact Signal-Processing \& Baseline Estimator Specifications.}
+All scalp EEG spectral and phase-connectivity baselines in Tables~\ref{tab:univariate}--\ref{tab:wearable} are computed on identical cleaned $2.0\,\mathrm{s}$ epochs ($W=500$ samples at $f_s=250\,\mathrm{Hz}$, $\Delta f = 0.5\,\mathrm{Hz}$) using a Hann window $w(t)$:
+\begin{itemize}
+  \item \emph{PSD, IAF, Anterior/Posterior Ratio, and Complexity:} Epoch-averaged periodograms $P_u(f) = \langle |\mathcal{F}(w\cdot x_u)(f)|^2\rangle$ are normalized over $f \in [1, 42]\,\mathrm{Hz}$ to obtain relative powers in $\delta [1,4)$, $\theta [4,8)$, $\alpha [8,13)$, $\beta [13,30)$, and $\gamma [30,42)\,\mathrm{Hz}$. Posterior IAF CoG ($\sum f P(f)/\sum P(f)$) and IAF peak are computed over the posterior cluster $\{\texttt{P3, Pz, P4, O1, O2}\}$ across the wide window $f \in [6.0, 13.5]\,\mathrm{Hz}$ (preventing $8\,\mathrm{Hz}$ left-truncation of slowed AD alpha peaks; all channels are averaged on $<19$-ch montages). Anterior-to-posterior $\log(\theta/\alpha)$ contrasts $\{\texttt{Fp1, Fp2, F7, F3, Fz, F4, F8}\}$ minus $\{\texttt{P7, P3, Pz, P4, P8, O1, O2}\}$. Spectral entropy normalizes $-\sum p_f \log p_f / \log N_f$ over $[1,42]\,\mathrm{Hz}$; Hjorth mobility $\sqrt{\mathrm{var}(\Delta x)/\mathrm{var}(x)}$ and complexity $\mathrm{mob}(\Delta x)/\mathrm{mob}(x)$ are averaged over epochs.
+  \item \emph{Phase-Lag Baselines (\texttt{imCoh}, \texttt{wPLI}, \texttt{PSI}):} From Hann-windowed epoch spectra $X_u^{(w)}(f)$, complex coherency is $C_{uv}(f) = \langle X_u X_v^*\rangle / \sqrt{P_u(f)P_v(f)}$; \texttt{imCoh} takes the band mean of $|\operatorname{Im} C_{uv}(f)|$ per pair (unsigned magnitude); biased \texttt{wPLI} evaluates $|\langle \operatorname{Im}(X_u X_v^*)\rangle| / (\langle |\operatorname{Im}(X_u X_v^*)|\rangle + 10^{-18})$ averaged across band bins; and \texttt{PSI} evaluates signed $\operatorname{Im}\sum_{f} C_{uv}^*(f) C_{uv}(f + \Delta f)$ ($\Delta f = 0.5\,\mathrm{Hz}$) across each band ($\text{broad}, \theta, \alpha, \beta$; $171 \times 4 = 684$ features).
+  \item \emph{ECoG Regularized Diagonal-LDA and BH-FDR Pool ($m=99$):} In Section~\ref{sec:ecog}, forward-vs.-reverse templates set $w_j = \mu_j / (\mathrm{var}_j + 0.25\,\overline{\mathrm{var}})$ on training chunks ($65\%$ chronological split) normalized to $\|w\|_2 = 1$, scoring unseen test chunks via $f_{\mathrm{te}}\cdot w$. In Table~\ref{tab:univariate}, the $m = 99$ BH-FDR pool comprises all $6$ spectral/complexity baselines, $11$ phase-connectivity summaries, $3$ broadband $J$/$S_3$ scalars, $26$ quarter-cycle Peierls/$U(2)$ scalars, $17$ quarter-cycle $\Omega$ scalars (degree and Frobenius), and $36$ original-lag Peierls/$U(2)$/$\Omega$ scalars.
+\end{itemize}
+
+\noindent\textbf{Exact Multivariate Feature-Block Compositions.}
+For complete reproducibility of Tables~\ref{tab:loo}--\ref{tab:wearable}, every multivariate feature block comprises the exact ordered vector below (all computed on identical cleaned $2.0\,\mathrm{s}$ $6\times\mathrm{MAD}$ epochs):
+\begin{itemize}
+  \item \texttt{Hospital\_PSD\_19ch} ($108$f; \texttt{Muse4\_PSD} $33$f): montage mean ($5$) $+$ std ($5$) $+$ per-channel ($5C$) relative powers in $\delta(1\text{--}4)$, $\theta(4\text{--}8)$, $\alpha(8\text{--}13)$, $\beta(13\text{--}30)$, $\gamma(30\text{--}42)\,\mathrm{Hz}$, plus montage IAF CoG, IAF peak, and $\log(\theta/\alpha)$.
+  \item \texttt{ZeroLag\_Cov\_19ch} ($171$f): upper triangle of epoch-averaged zero-lag correlation matrix.
+  \item \texttt{Complexity} ($60$f): per-channel ($19\times 3$) $+$ montage mean ($3$) normalized spectral entropy, Hjorth mobility, and Hjorth complexity.
+  \item \texttt{Baseline\_imCoh} / \texttt{wPLI} / \texttt{PSI} ($684$f each): upper triangle ($171$ pairs) across $4$ bands ($\text{broad}, \theta, \alpha, \beta$).
+  \item \texttt{TimeArrow\_J\_19ch} (QC $1{,}037$f; orig $1{,}727$f; \texttt{Muse4\_2Port\_J} QC $47$f): per-lag broadband coherent RMS, Hodge gradient RMS, Hodge curl RMS ($3L$), plus within-recording self-arrow AUROC (chronological $50\%/50\%$ epoch split fitting regularized diagonal-LDA $w = \mu/(\mathrm{var} + 0.25\,\overline{\mathrm{var}})$ on upper-triangle $J_{uv}(\tau)$ across the $L$ lags and scoring forward vs.\ reversed test epochs; set to $0.5$ if $<6$ epochs), single-port $S_3$ RMS (fixed lags $\tau \in \{8,16,32,64\}\,\mathrm{ms}$ of epoch-mean standardized increment skewness $\langle (\Delta_\tau \tilde{x}_u)^3\rangle / (\langle (\Delta_\tau \tilde{x}_u)^2\rangle + 10^{-8})^{3/2}$), signed mean upper-triangle $\overline{J}_{uv}(\tau)$ ($L\binom{C}{2}$), and mean absolute upper-triangle $\overline{|J_{uv}(\tau)|}$ ($L\binom{C}{2}$) across $L=3$ lags ($12,24,40\,\mathrm{ms}$) or $L=5$ orig lags ($8\text{--}128\,\mathrm{ms}$).
+  \item \texttt{Static\_Polar\_4sc} ($4$f): $(\Rpyth(0)_{\mathrm{br}}, \theta_{0,\mathrm{br}}, \Rpyth(0)_\alpha, \theta_{0,\alpha})$.
+  \item \texttt{Spherical\_Peierls\_5sc} ($5$f): $(\phi_{\mathrm{AB},\theta}, \DeltaAB R^2_\theta, \theta_{0,\alpha}, \DeltaAB R^2_\alpha, \phi_{\mathrm{AB},\mathrm{br}})$.
+  \item \texttt{Abelian\_3band\_U1\_3sc} ($3$f): $(\phi_{\mathrm{AB},\theta}, \phi_{\mathrm{AB},\alpha}, \phi_{\mathrm{AB},\beta})$ on shared $S_{\mathrm{br}}$ ($\beta=6.0$).
+  \item \texttt{NonAbelian\_SU2\_U2\_7sc} ($7$f): gauge-invariant pure-$SU(2)$ and $U(2)$ scalars $(\phi_{SU(2)},\allowbreak \Delta_{SU(2)}R^2,\allowbreak \Delta_{SU(2)}R^2 - \sum_{b}\Delta_{\mathrm{AB}}R^2_b,\allowbreak \texttt{u2\_pauli\_norm})$ plus fixed-band-basis montage averages $(\bar{v}_x, \bar{v}_y, \bar{v}_z)$ ($U(1)$-invariant only, not local-$SU(2)$-invariant).
+  \item \texttt{Omega\_Clean\_10sc} ($\Omega_{10}$, $10$f; omitting the $4$ identically-zero trace averages $\frac{1}{C}\sum_p \operatorname{Im}\Omegapp \equiv 0$): letting $\boldsymbol{\Omega}^{\mathrm{Im}}_p := (\operatorname{Im}\Omega^{\mathrm{ta}}_{pp}, \operatorname{Im}\Omega^{\mathrm{ab}}_{pp}, \operatorname{Im}\Omega^{\mathrm{bt}}_{pp}) \in \R^3$, we include \texttt{3d\_im\_norm} ($\frac{1}{C}\sum_p \|\boldsymbol{\Omega}^{\mathrm{Im}}_p\|_2$), \texttt{3d\_im\_max} ($\max_p \|\boldsymbol{\Omega}^{\mathrm{Im}}_p\|_2$), plus $\OmegaRMS^{\mathrm{Im}}$ and $\OmegaRMS^{\mathrm{Re}}$ for each of \texttt{ta} $(H_\theta,H_\alpha)$, \texttt{ab} $(H_\alpha,H_\beta)$, \texttt{bt} $(H_\beta,H_\theta)$, and \texttt{lag\_fs} $(H_{\mathrm{fast}},H_{\mathrm{slow}})$. \texttt{Omega\_Im\_Only\_6sc} retains the $6$ strictly chiral imaginary/3D-norm entries. On $19$-ch \texttt{derivatives/} (QC), the remaining $6$ $\Omega_{10}$ scalars not shown in Table~\ref{tab:univariate} are: \texttt{3d\_im\_norm} ($d_{\mathrm{AC}}=-0.221$, $\mathrm{AF}=0.477$), \texttt{3d\_im\_max} ($-0.308$, $0.412$), \texttt{ta\_im\_rms} ($-0.287$, $0.475$), \texttt{ab\_re\_rms} ($+0.086$, $0.539$), \texttt{bt\_im\_rms} ($+0.467$, $0.501$), and \texttt{bt\_re\_rms} ($+0.115$, $0.420$); all AD/FTD $p_{\mathrm{MW}} \ge 0.26$, $q_{\mathrm{AF}} = 0.98$.
+\end{itemize}
+
+% =============================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{AharonovBohm1959}
+Y.~Aharonov and D.~Bohm, \emph{Significance of electromagnetic potentials in the quantum theory}, Phys.\ Rev.\ \textbf{115} (1959), no.~3, 485--491.
+
+\bibitem{Babiloni2020IFCN}
+C.~Babiloni, R.~J.~Barry, E.~Ba\c{s}ar, K.~J.~Blinowska, A.~Cichocki, W.~H.~I.~M.~Drinkenburg, et al., \emph{International Federation of Clinical Neurophysiology (IFCN) -- EEG research workgroup: Recommendations on frequency and topographic analysis of resting state EEG rhythms. Part~1: Applications in clinical research studies}, Clin.\ Neurophysiol.\ \textbf{131} (2020), no.~1, 285--307.
+
+\bibitem{Babiloni2020Aging}
+C.~Babiloni, K.~Blinowska, L.~Bonanni, A.~Cichocki, W.~De~Haan, C.~Del~Percio, et al., \emph{What electrophysiology tells us about Alzheimer's disease: A window into the synchronization and connectivity of brain neurons}, Neurobiol.\ Aging \textbf{85} (2020), 58--73.
+
+\bibitem{Babiloni2021}
+C.~Babiloni, X.~Arakaki, H.~Azami, K.~Bennys, K.~Blinowska, L.~Bonanni, et al., \emph{Measures of resting state EEG rhythms for clinical trials in Alzheimer's disease: Recommendations of an expert panel}, Alzheimers Dement.\ \textbf{17} (2021), no.~9, 1528--1553.
+
+\bibitem{BenjaminiHochberg1995}
+Y.~Benjamini and Y.~Hochberg, \emph{Controlling the false discovery rate: A practical and powerful approach to multiple testing}, J.\ R.\ Stat.\ Soc.\ Ser.\ B \textbf{57} (1995), no.~1, 289--300.
+
+\bibitem{Deco2022}
+G.~Deco, Y.~Sanz~Perl, E.~Tagliazucchi, and M.~L.~Kringelbach, \emph{The INSIDEOUT framework provides precise signatures of the balance of intrinsic and extrinsic dynamics in brain states}, Commun.\ Biol.\ \textbf{5} (2022), no.~1, 572.
+
+\bibitem{Deco2023}
+G.~Deco, Y.~Sanz~Perl, L.~de~la~Fuente, J.~D.~Sitt, B.~T.~T.~Yeo, E.~Tagliazucchi, and M.~L.~Kringelbach, \emph{The arrow of time of brain signals in cognition: Potential intriguing role of parts of the default mode network}, Netw.\ Neurosci.\ \textbf{7} (2023), no.~3, 966--998.
+
+\bibitem{delaFuente2023}
+L.~A.~de~la~Fuente, F.~Zamberlan, H.~Bocaccio, M.~Kringelbach, G.~Deco, Y.~Sanz~Perl, C.~Pallavicini, and E.~Tagliazucchi, \emph{Temporal irreversibility of neural dynamics as a signature of consciousness}, Cereb.\ Cortex \textbf{33} (2023), no.~5, 1856--1865.
+
+\bibitem{Firth1993}
+D.~Firth, \emph{Bias reduction of maximum likelihood estimates}, Biometrika \textbf{80} (1993), no.~1, 27--38.
+
+\bibitem{GonzalezGomez2023}
+R.~Gonzalez-Gomez, Y.~Sanz-Perl, S.~Moguilner, M.~L.~Kringelbach, G.~Deco, E.~Tagliazucchi, and A.~Iba\~{n}ez, \emph{Temporal irreversibility of large-scale brain dynamics in Alzheimer's disease}, J.\ Neurosci.\ \textbf{43} (2023), no.~9, 1643--1656.
+
+\bibitem{HeinzeSchemper2002}
+G.~Heinze and M.~Schemper, \emph{A solution to the problem of separation in logistic regression}, Stat.\ Med.\ \textbf{21} (2002), no.~16, 2409--2419.
+
+\bibitem{Jeong2004}
+J.~Jeong, \emph{EEG dynamics in patients with Alzheimer's disease}, Clin.\ Neurophysiol.\ \textbf{115} (2004), no.~7, 1490--1505.
+
+\bibitem{Jiang2011}
+X.~Jiang, L.-H.~Lim, Y.~Yao, and Y.~Ye, \emph{Statistical ranking and combinatorial Hodge theory}, Math.\ Program.\ \textbf{127} (2011), no.~1, 203--244.
+
+\bibitem{Lanczos1950}
+C.~Lanczos, \emph{An iteration method for the solution of the eigenvalue problem of linear differential and integral operators}, J.\ Res.\ Natl.\ Bur.\ Stand.\ \textbf{45} (1950), no.~4, 255--282.
+
+\bibitem{Lindau2003}
+M.~Lindau, V.~Jeli\'{c}, S.~E.~Johansson, C.~Andersen, L.~O.~Wahlund, and O.~Almkvist, \emph{Quantitative EEG abnormalities and cognitive dysfunctions in frontotemporal dementia and Alzheimer's disease}, Dement.\ Geriatr.\ Cogn.\ Disord.\ \textbf{15} (2003), no.~2, 106--114.
+
+\bibitem{Lynn2021}
+C.~W.~Lynn, E.~J.~Cornblath, L.~Papadopoulos, M.~A.~Bertolero, and D.~S.~Bassett, \emph{Broken detailed balance and entropy production in the human brain}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{118} (2021), no.~47, e2109889118.
+
+\bibitem{Miltiadous2023Data}
+A.~Miltiadous, K.~D.~Tzimourta, T.~Afrantou, P.~Ioannidis, N.~Grigoriadis, D.~G.~Tsalikakis, P.~Angelidis, M.~G.~Tsipouras, E.~Glavas, N.~Giannakeas, and A.~T.~Tzallas, \emph{A dataset of scalp EEG recordings of Alzheimer's disease, frontotemporal dementia and healthy subjects from routine EEG}, Data \textbf{8} (2023), no.~6, 95; OpenNeuro dataset \texttt{ds004504}.
+
+\bibitem{Miltiadous2023CBMS}
+A.~Miltiadous, K.~D.~Tzimourta, V.~Aspiotis, T.~Afrantou, M.~G.~Tsipouras, N.~Giannakeas, E.~Glavas, and A.~T.~Tzallas, \emph{Enhanced Alzheimer's disease and frontotemporal dementia EEG detection: Combining LightGBM gradient boosting with complexity features}, Proc.\ 36th IEEE Int.\ Symp.\ Computer-Based Medical Systems (CBMS), 2023, pp.~876--881.
+
+\bibitem{Nishida2011}
+K.~Nishida, M.~Yoshimura, T.~Isotani, T.~Yoshida, Y.~Kitaura, A.~Saito, et al., \emph{Differences in quantitative EEG between frontotemporal dementia and Alzheimer's disease as revealed by LORETA}, Clin.\ Neurophysiol.\ \textbf{122} (2011), no.~9, 1718--1725.
+
+\bibitem{Nolte2004}
+G.~Nolte, O.~Bai, L.~A.~Wheaton, Z.~Mari, S.~Vorbach, and M.~Hallett, \emph{Identifying true brain interaction from EEG data using the imaginary part of coherency}, Clin.\ Neurophysiol.\ \textbf{115} (2004), no.~10, 2292--2307.
+
+\bibitem{Nolte2008}
+G.~Nolte, A.~Ziehe, V.~V.~Nikulin, A.~Schl\"{o}gl, N.~Kr\"{a}mer, T.~Brismar, and K.-R.~M\"{u}ller, \emph{Robustly estimating the flow direction of information in complex physical systems}, Phys.\ Rev.\ Lett.\ \textbf{100} (2008), no.~23, 234101.
+
+\bibitem{Peierls1933}
+R.~Peierls, \emph{Zur Theorie des Diamagnetismus von Leitungselektronen}, Z.\ Phys.\ \textbf{80} (1933), no.~11--12, 763--791.
+
+\bibitem{Rossini2020}
+P.~M.~Rossini, R.~Di~Iorio, F.~Vecchio, M.~Anfossi, C.~Babiloni, M.~Bozzali, et al., \emph{Early diagnosis of Alzheimer's disease: The role of biomarkers including advanced EEG signal analysis. An IFCN-sponsored panel of experts}, Clin.\ Neurophysiol.\ \textbf{131} (2020), no.~6, 1287--1310.
+
+\bibitem{Stam2007}
+C.~J.~Stam, G.~Nolte, and A.~Daffertshofer, \emph{Phase lag index: Assessment of functional connectivity from multi channel EEG and MEG with diminished bias from common sources}, Hum.\ Brain Mapp.\ \textbf{28} (2007), no.~11, 1178--1193.
+
+\bibitem{Vinck2011}
+M.~Vinck, R.~Oostenveld, M.~van~Wingerden, F.~Battaglia, and C.~M.~A.~Pennartz, \emph{An improved index of phase-synchronization for electrophysiological data in the presence of volume-conduction, noise and sample-size bias}, NeuroImage \textbf{55} (2011), no.~4, 1548--1565.
+
+\bibitem{Xiang2025}
+C.~Xiang, X.~Fan, D.~Bai, K.~Lv, and X.~Lei, \emph{A resting-state EEG dataset for sleep deprivation}, OpenNeuro dataset \texttt{ds004902}, 2025, doi:10.18112/openneuro.ds004902.v1.0.8.
+
+\bibitem{Zada2025}
+Z.~Zada, S.~A.~Nastase, B.~Aubrey, I.~Jalon, A.~Goldstein, S.~Michelmann, et al., \emph{The ``Podcast'' ECoG dataset for modeling neural activity during natural language comprehension}, Sci.\ Data \textbf{12} (2025), 785; OpenNeuro dataset \texttt{ds005574}.
+
+\bibitem{Zhang2021MagNet}
+X.~Zhang, Y.~He, N.~Brugnone, M.~Perlmutter, and M.~Hirn, \emph{MagNet: A neural network for directed graphs}, Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS) \textbf{34} (2021), 27003--27015.
+
+\end{thebibliography}
+
+\end{document}

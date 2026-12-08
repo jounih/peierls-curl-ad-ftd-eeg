@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this preprint or verification code, please cite the Zenodo record below."
+title: "Gauge-Invariant Pure-Phase Peierls Curl and Cross-Timescale Non-Abelian Commutators for Resting-State EEG in Alzheimer's Disease and Frontotemporal Dementia"
+authors:
+  - family-names: "Helminen"
+    given-names: "Jouni"
+date-released: "2026-12-08"
+version: "2.0.0"
+doi: "10.5281/zenodo.24972222"
+url: "https://zenodo.org/records/24972222"
